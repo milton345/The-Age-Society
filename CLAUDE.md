@@ -1,0 +1,49 @@
+# CLAUDE.md — The Age Society
+
+**Creado:** 11-dic-2026. **Dueño:** Dr. Milton Lara (director médico), con Nicolás Moreno y María Alejandra Cobos.
+
+## Qué es
+The Age Society (TAS) es un **centro de longevidad premium** en Medellín, con una sede física cuya apertura base es en **febrero de 2028**. Combina:
+- **consulta médica seria**, con telemedicina;
+- recuperación al estilo Remedy Place: contraste, crio, hiperbárica, sueros, luz roja y masaje;
+- una sola terapia estética, el Thermage FLX;
+- una **aplicación** que acompaña al miembro entre visitas: seguimiento y planes de entrenamiento y nutrición.
+
+Este repo es **la aplicación**: la app del médico y la app del paciente (miembro). La telemedicina puede arrancar antes que la sede.
+
+**NO es Elevia/MedviCOl.** De Elevia se reutiliza el **motor** (copiado, no compartido en vivo). El Plan Básico automático de Elevia **no** vive aquí: en TAS ningún plan llega al paciente sin la firma de un médico.
+
+## Lee primero
+1. `docs/revision_motor_y_plan.md`: estado del motor reutilizado y arquitectura.
+2. `docs/protocolos/TAS-P01…P04`: los protocolos que la app del médico ejecuta. **Son borradores sin firma.**
+3. `docs/marca/README.md`: la marca de Nomádica traducida a la UI.
+
+## No negociables
+- **La IA no prescribe, no dosifica, no diagnostica y no interpreta laboratorios.** El motor calcula y propone borradores; el médico decide y firma.
+- **Firma por acto:** nota de consulta, plan, orden de laboratorio, fórmula y lectura de resultados llevan `signed_by` (médico con ReTHUS) y `signed_at`. Lo firmado es inmutable; las correcciones van como adenda.
+- **Gate de protocolos:** `lib/clinical_approval.ts` (patrón de Elevia) registra la versión de cada protocolo y de cada artefacto del motor firmada por el director médico. Si cambias un umbral, una pregunta o un paso, **sube la versión y pon `approved: false`**. Se extiende, jamás se debilita.
+- **Lo desconocido bloquea.** No se quitan red flags. A quien no cumplió no se le recorta. Con GLP-1 nunca hay déficit apilado. Nunca se prometen kilos ni plazos.
+- **Cero PHI en WhatsApp o correo:** solo "tienes una actualización" y un enlace.
+- **RLS en todas las tablas** con PHI; un paciente solo ve lo suyo; el médico ve a sus pacientes; toda lectura de una historia se registra en `access_logs`.
+- Toda conclusión legal o regulatoria se marca "requiere validación externa": habilitación REPS de telemedicina, HCE, prescripción, Ley 1581/2012, INVIMA.
+- Nunca se usa contenido ni fotos de Remedy Place. Lo de marca viene de Nomádica.
+
+## Stack
+Next.js 15 (App Router, TypeScript estricto) · Supabase (Postgres + Auth + Storage + RLS) · Wompi (pagos COP) · Vercel.
+- **Supabase:** proyecto `the-age-society` (ref `zvmqinttoeowekojmced`, sa-east-1, plan gratis). Hoy es **desarrollo/staging**. Producción se crea cuando haya concepto legal (el plan gratis permite 2 proyectos y el otro es Elevia).
+- **Las migraciones NO se auto-aplican a producción.** Se aplican a staging por CI y a producción solo con aprobación manual. Esto es lo contrario a Elevia, a propósito.
+- **Sin datos reales de pacientes** en staging. Solo datos sintéticos.
+
+## Motor (copiado de Elevia)
+Origen: `milton345/MedviCOl` @ `fd39769`, carpeta `09_APP/elevia/lib/{engine,plans,questionnaires}` + `clinical_approval.ts`, **con sus tests**. Vive en `lib/motor/`. Cualquier parche que llegue desde Elevia se registra en `lib/motor/ORIGEN.md`. Los textos dirigidos al usuario que digan "Elevia" o "no somos médicos" se adaptan: aquí sí hay médico. **La regla de no prescribir se mantiene.**
+
+## Orden de construcción (MVP)
+0. Scaffold, CI (`npm run verify` = typecheck + tests del motor + build), tokens de marca, autenticación con roles (`patient`, `physician`, `staff`, `admin`).
+1. **Paciente: agenda y pagos.** Registro, consentimientos versionados (datos sensibles + telemedicina), preconsulta (intake v3 adaptado), reservar cita, pagar con Wompi (sandbox), subir PDF de laboratorios.
+2. **Médico: historia y consulta.** Agenda del día, ficha con resumen de preconsulta y banderas, nota guiada por TAS-P01/P02 con el panel del motor, órdenes por panel (TAS-P03), resultados estructurados, PhenoAge con lectura obligatoria, firma.
+3. **Paciente: plan y check-in.** Plan firmado, protocolo GLP-1 por fases, guías del Dr. Lara, check-in semanal y señales de alarma.
+4. **Médico: seguimiento.** Tablero de cohorte (tendencia, adherencia, fuerza, check-ins vencidos), cola de red flags con SLA y acuse.
+5. Videoconsulta: sala embebida de un proveedor con DPA. Se decide antes de construir.
+
+## Verificación
+`npm run verify` antes de dar por buena cualquier sesión. Si un test del motor, de claims o del guardrail falla, la respuesta **nunca** es relajar el test.
