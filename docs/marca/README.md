@@ -28,3 +28,15 @@
 1. Archivos fuente del logo (SVG) y **nombre y licencia de la tipografía**.
 2. Manual: tipografía secundaria y de texto, retícula, iconografía, fotografía.
 3. Las piezas de UI que están diseñando (cuántas pantallas, en qué formato: Figma o PDF).
+
+## Logo y tipografía (11-dic-2026)
+- **Logo elegido: concepto 1, "Estrella radial"** (`Logos_TheAgeSociety_Nomadica.pdf`, p. 1–2). La versión principal es la **apilada** (estrella de molinete + "The Age / Society"); la de una línea queda como alternativa.
+- El PDF de Nomádica es una imagen rasterizada (sin vectores). Los trazados de `lib/marca.ts` y `public/marca/*.svg` se calcaron con potrace a 11384 px. 🔴 **Pedir a Nomádica el SVG/AI fuente** y reemplazar los trazados (los componentes no cambian).
+- Favicon: la estrella en Signal Red (`app/icon.svg`).
+- **Tipografía:** "la misma del logo". Nomádica no dio el nombre. La sustituta libre más parecida es **Instrument Sans** (OFL), y está en el único token `--tas-font-sans`. 🔴 Confirmar con Nomádica el nombre real y su licencia web.
+
+## Forma del sitio y fotografía (11-dic-2026, ronda 1b)
+- El sitio sigue la **Presentación 02** y el moodboard aprobado. Los detalles están en `docs/sitio_publico.md`, sección "Ronda 1b".
+- En el **sitio**, el rojo puede ser fondo de un bloque, como lo usa Nomádica. En la **app clínica** sigue siendo solo acento.
+- El texto pequeño sobre rojo va en negro, porque el blanco sobre #FF1E00 no pasa AA. El texto blanco sobre rojo solo se usa en titulares grandes.
+- **Fotografía:** son las de las modelos de las presentaciones de Nomádica (rostros con luz roja, retícula de cruces, tela roja). Milton afirma que Nomádica autorizó su uso y las publica como prueba. 🔴 **Pedir a Nomádica (sesión 15-dic) la autorización escrita y los archivos en alta resolución.** Hoy salen de los PDF y miden hasta 1680 px.

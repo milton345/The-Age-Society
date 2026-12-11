@@ -46,7 +46,7 @@ export default async function NuevaCita({ searchParams }: { searchParams: Promis
       <h1 style={{ fontSize: 36, fontWeight: 400 }}>Reservar</h1>
       {sp.error && <p role="alert"><strong>No se pudo reservar:</strong> {sp.error}</p>}
       {!listo && <p>Primero <a href="/m/consentimientos">acepta las autorizaciones</a>.</p>}
-      {listo && (intakes ?? 0) === 0 && <p>Para la valoración inicial necesitas <a href="/m/preconsulta">llenar la preconsulta</a>.</p>}
+      {listo && (intakes ?? 0) === 0 && <p>Para la consulta de longevidad necesitas <a href="/m/preconsulta">llenar la preconsulta</a>.</p>}
       {libres.length === 0 && <p className="muted">No hay horarios disponibles por ahora.</p>}
       {libres.length > 0 && (
         <form action={reservar} className="stack">

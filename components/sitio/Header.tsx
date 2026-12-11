@@ -16,7 +16,7 @@ export const NAV = [
 export function Anuncio() {
   return (
     <div className="anuncio">
-      <div className="wrap"><Link href="/agenda">Telemedicina desde {FECHAS.telemedicina} · Agenda tu valoración →</Link></div>
+      <div className="wrap"><Link href="/agenda">Telemedicina desde {FECHAS.telemedicina} · Agenda tu consulta →</Link></div>
     </div>
   );
 }
@@ -34,7 +34,7 @@ export async function SitioHeader() {
         </nav>
         <div className="row sitio-acciones" style={{ gap: 12 }}>
           <Link className="btn btn-claro btn-secundario" href={cuenta.href}>{cuenta.label}</Link>
-          <Link className="btn btn-primary" href="/agenda">Agenda tu valoración</Link>
+          <Link className="btn btn-primary" href="/agenda">Agenda tu consulta</Link>
           <details className="sitio-menu-movil">
             <summary aria-label="Abrir menú" className="mono">Menú</summary>
             <nav aria-label="Principal (móvil)">

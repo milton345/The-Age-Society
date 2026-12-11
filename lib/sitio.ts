@@ -8,9 +8,20 @@
  *    fijas y el concierge (ver docs/sitio_publico.md).
  *  - No se mencionan medicamentos (ni GLP-1 ni marcas): la publicidad de medicamentos es zona
  *    INVIMA (*requiere validación externa*). El sitio habla de consulta médica, no de fármacos.
- *  - Lo que es INDICACIÓN CLÍNICA (hiperbárica, sueros, Thermage) no se reserva directo:
+ *  - EQUIPOS: MAESTRO_decisiones_2026-12-11 + sesión con los arquitectos (9-dic). Crio y sauna (modelo
+ *    por elegir; SIN tinas de frío); cama de magnetoterapia con paneles de luz roja; láser terapéutico
+ *    (M8); hiperbárica; sueros en salas privadas; composición corporal y VO2 máx; estética médica:
+ *    CO2 fraccionado, radiofrecuencia con microagujas y Trinity, que se promociona SOLO como
+ *    "Liftoning" (no depilación). Thermage y el láser de picosegundos salieron. Rodillo, botas y
+ *    péptidos NO se publican mientras no se decidan. En el sitio, nombres genéricos, no marcas.
+ *  - Lo que es INDICACIÓN CLÍNICA (hiperbárica, sueros, estética médica) no se reserva directo:
  *    "por valoración" (TAS-P01 §1: perfil indicación / bienestar / no apto). Nunca aparece
  *    como incluido ni libre en una membresía.
+ *  - LENGUAJE (MAESTRO 11-dic): la puerta de entrada es la "consulta de longevidad" (el protocolo
+ *    interno sigue siendo TAS-P01, valoración inicial); la primera la hace el Dr. Milton Lara. Los
+ *    exámenes se piden EN la consulta, no antes. La sede abre por fases: fase 1, club de bienestar
+ *    sin servicios que requieran habilitación; fase 2, servicios médicos con la IPS habilitada.
+ *    Qué servicio cae en cada fase: *requiere validación externa* (abogado sanitario).
  *  - Nunca se prometen kilos, plazos ni resultados. No hay testimonios.
  *  - PRECIOS, DURACIONES, CRÉDITOS Y PERMANENCIA: `null` = por definir. No se inventan; se
  *    llenan aquí cuando TAS los defina, y el sitio deja de decir "por definir" solo.
@@ -18,7 +29,7 @@
 
 export const FECHAS = {
   telemedicina: "febrero de 2027",
-  sede: "entre junio y agosto de 2027",
+  sede: "entre junio y julio de 2027",
 } as const;
 
 // ───────────────────────────── Carta de servicios ─────────────────────────────
@@ -46,24 +57,26 @@ export type Servicio = {
 };
 
 export const CATEGORIAS: { id: Categoria; nombre: string; bajada: string }[] = [
-  { id: "medicina", nombre: "Medicina", bajada: "Por telemedicina desde el primer día. En la sede cuando abra." },
-  { id: "recuperacion", nombre: "Recuperación", bajada: "En la sede. Lo que es bienestar para ti lo define tu valoración." },
-  { id: "indicacion", nombre: "Por indicación médica", bajada: "No se reserva directo: se solicita después de tu valoración, si tu médico lo indica." },
+  { id: "medicina", nombre: "Medicina", bajada: `Por telemedicina desde ${FECHAS.telemedicina}. Presencial, con la fase médica de la sede.` },
+  { id: "recuperacion", nombre: "Recuperación", bajada: "En la sede, desde su apertura. Qué es bienestar para ti lo define tu consulta." },
+  { id: "indicacion", nombre: "Por indicación médica", bajada: "No se reserva directo. Llega con la fase médica de la sede y solo si tu médico lo indica después de tu consulta." },
   { id: "app", nombre: "La app", bajada: "Tu plan y tu seguimiento entre visitas." },
 ];
 
 export const SERVICIOS: Servicio[] = [
-  { id: "valoracion", categoria: "medicina", nombre: "Consulta de valoración", resumen: "Historia completa, examen, estratificación de riesgo y un plan firmado por tu médico.", modalidad: "telemedicina_y_sede", reserva: "agendar", duracionMin: null, precioDesde: null },
-  { id: "laboratorios", categoria: "medicina", nombre: "Laboratorios por objetivo", resumen: "Se piden los exámenes cuyo resultado cambia lo que vamos a hacer. Cada resultado llega con la lectura de tu médico.", modalidad: "telemedicina_y_sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
+  { id: "valoracion", categoria: "medicina", nombre: "Consulta de longevidad", resumen: "La primera la hace el Dr. Milton Lara, director médico. Historia completa, examen, riesgo y, en la misma consulta, la orden de tus exámenes.", modalidad: "telemedicina_y_sede", reserva: "agendar", duracionMin: null, precioDesde: null },
+  { id: "laboratorios", categoria: "medicina", nombre: "Exámenes por objetivo", resumen: "Se piden en tu consulta: solo los que cambian lo que vamos a hacer. Cada resultado llega con la lectura de tu médico.", modalidad: "telemedicina_y_sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
   { id: "edad_biologica", categoria: "medicina", nombre: "Edad biológica", resumen: "Una estimación con una fórmula publicada sobre tus laboratorios, siempre acompañada de la lectura médica. No es un diagnóstico.", modalidad: "telemedicina_y_sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
-  { id: "controles", categoria: "medicina", nombre: "Controles y seguimiento", resumen: "Consultas de control con la frecuencia que fije tu plan, por telemedicina o en la sede.", modalidad: "telemedicina_y_sede", reserva: "agendar", duracionMin: null, precioDesde: null },
-  { id: "contraste", categoria: "recuperacion", nombre: "Terapia de contraste", resumen: "Calor y frío en secuencia.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
+  { id: "medicion", categoria: "medicina", nombre: "Medición funcional", resumen: "Composición corporal con escáner 3D y VO2 máx con análisis de gases, en la sede.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
+  { id: "controles", categoria: "medicina", nombre: "Controles y seguimiento", resumen: "Con la frecuencia que fije tu plan firmado. Por telemedicina; presenciales cuando abra la fase médica de la sede.", modalidad: "telemedicina_y_sede", reserva: "agendar", duracionMin: null, precioDesde: null },
   { id: "crio", categoria: "recuperacion", nombre: "Crioterapia", resumen: "Exposición breve y controlada al frío.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
-  { id: "luz_roja", categoria: "recuperacion", nombre: "Luz roja", resumen: "Sesiones de luz roja e infrarroja cercana.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
-  { id: "masaje", categoria: "recuperacion", nombre: "Masaje y compresión", resumen: "Masaje terapéutico y compresión.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
-  { id: "hiperbarica", categoria: "indicacion", nombre: "Cámara hiperbárica", resumen: "Solo con indicación de tu médico después de la valoración.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
-  { id: "sueros", categoria: "indicacion", nombre: "Sueros", resumen: "Solo con indicación y valoración previa de tu médico.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
-  { id: "thermage", categoria: "indicacion", nombre: "Thermage FLX", resumen: "Nuestra única terapia estética. Requiere valoración médica previa.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
+  { id: "sauna", categoria: "recuperacion", nombre: "Sauna", resumen: "Calor, en sauna privada.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
+  { id: "luz_roja", categoria: "recuperacion", nombre: "Luz roja y magnetoterapia", resumen: "Sala de vitalidad: cama de magnetoterapia con paneles de luz roja.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
+  { id: "masaje", categoria: "recuperacion", nombre: "Masaje", resumen: "Masaje de recuperación.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
+  { id: "hiperbarica", categoria: "indicacion", nombre: "Cámara hiperbárica", resumen: "Solo con indicación de tu médico después de tu consulta.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
+  { id: "sueros", categoria: "indicacion", nombre: "Sueros", resumen: "Solo con indicación de tu médico después de tu consulta. En salas privadas.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
+  { id: "laser_terapeutico", categoria: "indicacion", nombre: "Láser terapéutico", resumen: "En la sala de movimiento. Solo con indicación de tu médico.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
+  { id: "estetica", categoria: "indicacion", nombre: "Estética médica", resumen: "Láser CO2 fraccionado, radiofrecuencia con microagujas y Liftoning. Requiere indicación médica previa.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
   { id: "app", categoria: "app", nombre: "La app", resumen: "Tu plan firmado, tu check-in semanal, tus resultados con la lectura del médico y un canal de alerta que alguien atiende.", modalidad: "telemedicina_y_sede", reserva: "incluido", duracionMin: null, precioDesde: null },
 ];
 
@@ -73,11 +86,11 @@ export const MODALIDAD: Record<Servicio["modalidad"], string> = {
   telemedicina_y_sede: "Telemedicina y sede",
 };
 
-/** A dónde lleva cada tipo de reserva. Todo lo clínico pasa primero por la valoración. */
+/** A dónde lleva cada tipo de reserva. Todo lo clínico pasa primero por la consulta. */
 export const CTA_RESERVA: Record<Reserva, { etiqueta: string; boton: string; href: string }> = {
   agendar: { etiqueta: "Se agenda en línea", boton: "Agendar", href: "/agenda" },
   lista_espera: { etiqueta: `Abre ${FECHAS.sede}`, boton: "Lista de espera", href: "/entrar?modo=registro" },
-  por_valoracion: { etiqueta: "Por valoración", boton: "Empieza por la valoración", href: "/agenda" },
+  por_valoracion: { etiqueta: "Se define en tu consulta", boton: "Empieza por la consulta", href: "/agenda" },
   incluido: { etiqueta: "Incluida en la membresía", boton: "Ver membresías", href: "/membresias" },
 };
 
@@ -89,8 +102,8 @@ export const PUERTAS = [
   {
     id: "valoracion",
     etiqueta: "Recomendado para empezar",
-    titulo: "Agenda tu valoración",
-    texto: "Consulta médica completa por telemedicina. De ahí salen tus laboratorios y, con sus resultados, tu plan firmado.",
+    titulo: "Agenda tu consulta",
+    texto: "Consulta de longevidad por telemedicina con el Dr. Milton Lara. En ella se piden tus exámenes; con sus resultados, recibes tu plan firmado.",
     boton: "Crear cuenta y agendar",
     href: "/entrar?modo=registro",
   },
@@ -143,7 +156,7 @@ export type Plan = {
 
 /** Tres formas de estar: no hace falta membresía para empezar. */
 export const FORMAS = [
-  { n: "01", titulo: "Valoración, sin membresía", texto: "Pagas la consulta y sales con laboratorios, lectura médica y un plan firmado." },
+  { n: "01", titulo: "Consulta, sin membresía", texto: "Pagas la consulta. En ella se piden tus exámenes; con sus resultados, recibes la lectura médica y tu plan firmado." },
   { n: "02", titulo: "Membresía Medicina", texto: "Seguimiento médico continuo por telemedicina, con la app." },
   { n: "03", titulo: "Club", texto: "Medicina más la sede: recuperación dentro de tu plan. Lista de espera hasta la apertura." },
 ];
@@ -156,15 +169,15 @@ export const FORMAS = [
 export const PLANES: Plan[] = [
   {
     id: "valoracion",
-    nombre: "Valoración",
+    nombre: "Consulta",
     bajada: "La puerta de entrada. No necesitas membresía.",
     precio: null,
     unico: true,
     desde: FECHAS.telemedicina,
     incluye: [
-      "Consulta de valoración inicial con médico",
-      "Laboratorios del panel base de longevidad",
-      "Lectura médica de resultados y edad biológica",
+      "Consulta de longevidad con el Dr. Milton Lara, por telemedicina",
+      "Orden de exámenes según tu caso",
+      "Lectura médica de tus resultados y, si aplica, tu edad biológica",
       "Tu perfil: qué es indicación clínica, qué es bienestar y qué no es para ti",
       "Plan firmado por tu médico en la app",
     ],
@@ -192,9 +205,9 @@ export const PLANES: Plan[] = [
     listaEspera: true,
     incluye: [
       "Todo lo de Medicina",
-      "Contraste y crio en la sede, dentro de tu plan",
+      "Sauna y crio en la sede, dentro de tu plan",
       "Créditos mensuales de luz roja y masaje",
-      "Medición funcional presencial: composición corporal y fuerza",
+      "Medición funcional en la sede (composición corporal y VO2 máx), con la fase médica",
     ],
   },
   {
@@ -216,15 +229,15 @@ export const PLANES: Plan[] = [
 export type Celda = boolean | null | string;
 
 export const FILAS_COMPARADOR: { fila: string; indicacion?: boolean; v: Record<PlanId, Celda> }[] = [
-  { fila: "Valoración médica inicial", v: { valoracion: true, medicina: "Requisito", club: "Requisito", club_plus: "Requisito" } },
+  { fila: "Consulta de longevidad (la puerta de entrada)", v: { valoracion: true, medicina: "Requisito", club: "Requisito", club_plus: "Requisito" } },
   { fila: "Plan firmado por tu médico, en la app", v: { valoracion: true, medicina: true, club: true, club_plus: true } },
-  { fila: "Lectura médica de tus laboratorios", v: { valoracion: true, medicina: true, club: true, club_plus: true } },
+  { fila: "Lectura médica de tus exámenes", v: { valoracion: true, medicina: true, club: true, club_plus: true } },
   { fila: "Controles médicos por telemedicina", v: { valoracion: false, medicina: "Según tu plan", club: "Según tu plan", club_plus: "Según tu plan" } },
   { fila: "Check-in semanal y señales de alarma", v: { valoracion: false, medicina: true, club: true, club_plus: true } },
-  { fila: "Contraste y crio en la sede", v: { valoracion: false, medicina: false, club: "Dentro de tu plan", club_plus: "Dentro de tu plan" } },
+  { fila: "Sauna y crio en la sede", v: { valoracion: false, medicina: false, club: "Dentro de tu plan", club_plus: "Dentro de tu plan" } },
   { fila: "Créditos mensuales de luz roja y masaje", v: { valoracion: false, medicina: false, club: null, club_plus: null } },
-  { fila: "Medición funcional presencial", v: { valoracion: false, medicina: false, club: true, club_plus: true } },
-  { fila: "Hiperbárica, sueros y Thermage FLX", indicacion: true, v: { valoracion: false, medicina: false, club: "Solo con indicación", club_plus: "Solo con indicación" } },
+  { fila: "Medición funcional presencial (fase médica de la sede)", v: { valoracion: false, medicina: false, club: true, club_plus: true } },
+  { fila: "Hiperbárica, sueros, láser terapéutico y estética médica", indicacion: true, v: { valoracion: false, medicina: false, club: "Solo con indicación", club_plus: "Solo con indicación" } },
   { fila: "Tarifa de miembro en lo que requiere indicación", indicacion: true, v: { valoracion: false, medicina: false, club: null, club_plus: null } },
   { fila: "Permanencia mínima", v: { valoracion: false, medicina: null, club: null, club_plus: null } },
 ];
@@ -232,9 +245,9 @@ export const FILAS_COMPARADOR: { fila: string; indicacion?: boolean; v: Record<P
 // ───────────────────────────── Home y páginas ─────────────────────────────
 
 export const PASOS = [
-  { n: "01", titulo: "Valoración", texto: "Una consulta médica completa, por telemedicina o en la sede." },
-  { n: "02", titulo: "Laboratorios", texto: "Los exámenes que cambian decisiones, con lectura de tu médico." },
-  { n: "03", titulo: "Plan firmado", texto: "Nutrición, entrenamiento y recuperación. Lo firma tu médico, no un algoritmo." },
+  { n: "01", titulo: "Consulta", texto: "Tu primera consulta de longevidad, por telemedicina, con el Dr. Milton Lara." },
+  { n: "02", titulo: "Exámenes", texto: "Se piden en la consulta: solo los que cambian decisiones." },
+  { n: "03", titulo: "Plan firmado", texto: "Con tus resultados: nutrición, entrenamiento y recuperación. Lo firma tu médico, no un algoritmo." },
   { n: "04", titulo: "Seguimiento", texto: "Check-in semanal en la app y controles según tu plan." },
 ];
 
@@ -243,12 +256,12 @@ export const DESPUES = [
   { t: "Tu plan", d: "Nutrición, entrenamiento y recuperación, firmado por tu médico." },
   { t: "Check-in semanal", d: "Dos minutos: peso, fuerza, adherencia, cómo te sientes." },
   { t: "Señales de alarma", d: "Si algo no está bien, la app te dice qué hacer y tu médico lo ve." },
-  { t: "Resultados", d: "Tus laboratorios y tu edad biológica, siempre con la lectura médica." },
+  { t: "Resultados", d: "Tus exámenes y tu edad biológica, siempre con la lectura médica." },
 ];
 
 /** En qué nos apoyamos. Solo afirmaciones que el producto cumple por diseño. */
 export const RESPALDO = [
-  { t: "Médicos con registro", d: "Te atienden médicos inscritos en el ReTHUS. Cada nota, orden, plan y lectura lleva su nombre, su registro y la fecha." },
+  { t: "Médicos con registro", d: "Cada acto médico (nota, orden, plan y lectura de resultados) lo firma un médico inscrito en el ReTHUS, con su nombre, su registro y la fecha." },
   { t: "Protocolos escritos", d: "Trabajamos con protocolos clínicos escritos y con versión. Si un criterio cambia, lo aprueba el director médico." },
   { t: "Fórmulas publicadas", d: "Las estimaciones, como la edad biológica, usan fórmulas publicadas y siempre llegan con la lectura de tu médico." },
   { t: "Sin suposiciones", d: "Si falta un dato importante, esperamos a tenerlo antes de avanzar." },
@@ -259,15 +272,23 @@ export const DIRECCION_MEDICA = { nombre: "Dr. Milton Lara", rol: "Director méd
 /** Primera visita a la sede: el orden y lo que incluye lo define el plan firmado. */
 export const PRIMERA_VISITA = [
   { n: "01", titulo: "Recibimiento", texto: "Revisamos contigo tu plan y lo que tu médico indicó." },
-  { n: "02", titulo: "Contraste", texto: "Calor y frío en secuencia." },
-  { n: "03", titulo: "Luz roja", texto: "Luz roja e infrarroja cercana." },
-  { n: "04", titulo: "Masaje y compresión", texto: "Para cerrar." },
+  { n: "02", titulo: "Sauna", texto: "Calor, en una sauna privada." },
+  { n: "03", titulo: "Crioterapia", texto: "Frío breve y controlado." },
+  { n: "04", titulo: "Luz roja", texto: "Para cerrar, en la sala de vitalidad." },
+];
+
+/** La sede abre por fases (MAESTRO 11-dic). Qué servicio cae en cada fase: *requiere validación externa*. */
+export const FASES = [
+  { n: "Fase 1", titulo: "Club de bienestar", texto: `Abre ${FECHAS.sede}, con los servicios que no requieren habilitación.` },
+  { n: "Fase 2", titulo: "Servicios médicos presenciales", texto: "Consulta presencial, medición funcional y lo que requiere indicación médica, cuando la sede esté habilitada como IPS." },
 ];
 
 export const PREGUNTAS: { p: string; r: string }[] = [
-  { p: "¿Necesito membresía para empezar?", r: "No. Puedes pagar solo la valoración. Si después quieres seguimiento continuo, eliges una membresía." },
-  { p: "¿Necesito una valoración antes de usar la sede?", r: "Sí. La valoración define qué servicios son de bienestar para ti, cuáles requieren indicación médica y cuáles no te convienen." },
-  { p: "¿Puedo empezar antes de que abra la sede?", r: `Sí. La consulta y el seguimiento por telemedicina empiezan en ${FECHAS.telemedicina}. La sede en Medellín abre ${FECHAS.sede}.` },
+  { p: "¿Necesito membresía para empezar?", r: "No. Puedes pagar solo la consulta de longevidad. Si después quieres seguimiento continuo, eliges una membresía." },
+  { p: "¿Quién me atiende?", r: "Tu primera consulta de longevidad la hace el Dr. Milton Lara, director médico. Cada acto médico lo firma un médico inscrito en el ReTHUS." },
+  { p: "¿Tengo que hacerme exámenes antes de la consulta?", r: "No. Los exámenes se piden en la consulta, según tu caso. Así no pagas por nada que no cambie decisiones." },
+  { p: "¿Necesito una consulta antes de usar la sede?", r: "Sí. La consulta define qué servicios son de bienestar para ti, cuáles requieren indicación médica y cuáles no te convienen." },
+  { p: "¿Puedo empezar antes de que abra la sede?", r: `Sí. La consulta y el seguimiento por telemedicina empiezan en ${FECHAS.telemedicina}. La sede en Medellín abre por fases ${FECHAS.sede}: primero el club de bienestar; después, los servicios médicos presenciales.` },
   { p: "¿La app me dice qué medicamento tomar?", r: "No. La app organiza tu plan y tu seguimiento. Las decisiones médicas las toma y firma tu médico." },
   { p: "¿Qué pasa con mis datos?", r: "Tus datos de salud solo los ven tú y tu médico. Nunca enviamos información clínica por WhatsApp ni por correo: solo un aviso para que entres a la app." },
   { p: "¿Atienden urgencias?", r: "No. Ante una urgencia, llama al 123 o acude al servicio de urgencias más cercano." },
