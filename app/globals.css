@@ -97,3 +97,122 @@ table.dense td { border-bottom: 1px solid var(--tas-grey-100); padding: 6px 8px;
 .row { display: flex; gap: var(--tas-gap); flex-wrap: wrap; align-items: center; }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--tas-gap); }
 .card { border: 1px solid var(--tas-lab-grey); border-radius: var(--tas-radius); padding: 16px; }
+
+/* ── Sitio público (editorial, oscuro, números y titulares grandes) ───────────── */
+.sitio { background: var(--tas-black); color: var(--tas-white); min-height: 100vh; }
+.sitio a { text-decoration: none; }
+.sitio .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+.sitio-header { position: sticky; top: 0; z-index: 20; background: rgba(0,0,0,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid #1d1f22; }
+.sitio-header .barra { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 24px; }
+.sitio-nav { display: flex; gap: 28px; font-size: 14px; }
+.sitio-nav a { color: var(--tas-lab-grey); }
+.sitio-nav a:hover, .sitio-nav a[aria-current="page"] { color: var(--tas-white); }
+.sitio-menu-movil { display: none; }
+.sitio-header .barra > a { white-space: nowrap; flex: none; }
+@media (max-width: 520px) {
+  .sitio-header .barra { gap: 12px; }
+  .sitio-acciones .btn-primary { padding: 8px 10px; font-size: 12px; }
+  .sitio-header .barra > a span { font-size: 15px !important; }
+}
+@media (max-width: 900px) {
+  .sitio-nav, .sitio-acciones .btn-secundario { display: none; }
+  .sitio-menu-movil { display: block; }
+}
+.sitio-menu-movil summary { list-style: none; cursor: pointer; padding: 8px 0; }
+.sitio-menu-movil summary::-webkit-details-marker { display: none; }
+.sitio-menu-movil nav { position: absolute; left: 0; right: 0; top: 64px; background: var(--tas-black); border-bottom: 1px solid #1d1f22; padding: 16px 24px 24px; display: grid; gap: 14px; font-size: 20px; }
+.btn-claro { border-color: var(--tas-white); color: var(--tas-white); }
+.hero { position: relative; overflow: hidden; min-height: calc(100vh - 64px); display: flex; flex-direction: column; justify-content: flex-end; padding: 48px 0 56px; }
+/* Placeholder de fotografía editorial (pendiente Nomádica): luz roja abstracta, sin fotos. */
+.hero::before { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(60% 55% at 78% 30%, rgba(255,30,0,0.55), rgba(255,30,0,0) 70%),
+  radial-gradient(40% 40% at 20% 85%, rgba(255,30,0,0.18), rgba(255,30,0,0) 70%); pointer-events: none; }
+.hero > * { position: relative; }
+.display { font-size: clamp(44px, 9vw, 132px); font-weight: 300; line-height: 0.95; letter-spacing: -0.04em; margin: 0; }
+.titular { font-size: clamp(32px, 5vw, 64px); font-weight: 300; line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 16px; }
+.lead { font-size: clamp(17px, 1.6vw, 21px); color: var(--tas-lab-grey); max-width: 640px; }
+.seccion { padding: clamp(64px, 10vw, 128px) 0; border-top: 1px solid #1d1f22; }
+.seccion-clara { background: var(--tas-white); color: var(--tas-black); border-top: none; }
+.seccion-clara .lead, .seccion-clara .muted { color: var(--tas-grey-600); }
+.rejilla { display: grid; gap: 0; border-top: 1px solid #1d1f22; border-left: 1px solid #1d1f22; }
+.rejilla > * { border-right: 1px solid #1d1f22; border-bottom: 1px solid #1d1f22; }
+.rejilla-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.rejilla-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.celda { background: var(--tas-black); padding: 28px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+.seccion-clara .rejilla, .seccion-clara .rejilla > * { border-color: var(--tas-lab-grey); }
+.seccion-clara .celda { background: var(--tas-white); }
+.numero { font-size: clamp(48px, 6vw, 88px); font-weight: 300; line-height: 1; letter-spacing: -0.04em; }
+.etiqueta { font-family: var(--tas-font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tas-lab-grey); }
+.seccion-clara .etiqueta { color: var(--tas-grey-600); }
+.punto-rojo::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tas-red); margin-right: 8px; vertical-align: middle; }
+.plan { background: var(--tas-black); padding: 32px; display: flex; flex-direction: column; gap: 20px; }
+.plan-destacado { outline: 1px solid var(--tas-red); outline-offset: -1px; }
+.plan ul { padding-left: 18px; margin: 0; color: var(--tas-lab-grey); display: grid; gap: 8px; }
+.precio { font-size: 36px; font-weight: 300; letter-spacing: -0.02em; }
+.faq details { border-top: 1px solid #1d1f22; padding: 20px 0; }
+.faq summary { cursor: pointer; font-size: 20px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::after { content: "+"; color: var(--tas-red); }
+.faq details[open] summary::after { content: "–"; }
+.sitio-footer { border-top: 1px solid #1d1f22; padding: 56px 0 40px; color: var(--tas-lab-grey); font-size: 14px; }
+.sitio-footer a { color: var(--tas-lab-grey); }
+.marquesina { font-family: var(--tas-font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tas-lab-grey); display: flex; gap: 32px; flex-wrap: wrap; }
+
+/* ── Sitio público: patrones de estructura (carta, puertas, mosaico, reserva) ── */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.anuncio { background: var(--tas-white); color: var(--tas-black); font-family: var(--tas-font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; }
+.anuncio a { color: inherit; display: block; padding: 8px 0; }
+.lista-pie { list-style: none; padding: 0; display: grid; gap: 8px; }
+.cita { font-size: clamp(28px, 4vw, 52px); font-weight: 300; line-height: 1.12; letter-spacing: -0.02em; max-width: 1040px; margin: 0 auto; text-align: center; }
+
+/* Barra de reserva pegada al hero: modalidad · qué buscas · continuar. */
+.barra-reserva { display: grid; grid-template-columns: 1fr 1fr auto; margin-top: 40px; border: 1px solid #3a3d42; background: rgba(0,0,0,0.65); }
+.barra-reserva label { margin: 0; padding: 14px 20px; border-right: 1px solid #3a3d42; font-size: inherit; }
+.barra-reserva label span { display: block; font-family: var(--tas-font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tas-lab-grey); margin-bottom: 4px; }
+.barra-reserva select { width: 100%; background: transparent; color: var(--tas-white); border: none; padding: 0; font-size: 17px; font-family: inherit; }
+.barra-reserva select option { color: var(--tas-black); }
+.barra-reserva .btn { border-radius: 0; padding: 0 36px; font-size: 15px; }
+@media (max-width: 720px) {
+  .barra-reserva { grid-template-columns: 1fr; }
+  .barra-reserva label { border-right: none; border-bottom: 1px solid #3a3d42; }
+  .barra-reserva .btn { padding: 16px; }
+}
+
+/* Mosaico de servicios: una pieza grande y cuatro chicas. Luz roja en lugar de foto. */
+.mosaico { grid-template-columns: 1.4fr 1fr 1fr; grid-auto-rows: minmax(240px, auto); }
+.pieza { position: relative; overflow: hidden; background: var(--tas-black); color: var(--tas-white); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+.pieza::before { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 60% at 80% 20%, rgba(255,30,0,0.16), transparent 70%); opacity: 0.6; transition: opacity 0.2s; pointer-events: none; }
+.pieza:hover::before { opacity: 1; }
+.pieza > * { position: relative; }
+.pieza-grande { grid-row: span 2; }
+.pieza-grande::before { background: radial-gradient(80% 70% at 75% 25%, rgba(255,30,0,0.4), transparent 70%); }
+@media (max-width: 900px) {
+  .mosaico { grid-template-columns: 1fr 1fr; }
+  .pieza-grande { grid-column: span 2; grid-row: auto; min-height: 320px; }
+}
+@media (max-width: 560px) {
+  .mosaico { grid-template-columns: 1fr; }
+  .pieza-grande { grid-column: auto; }
+}
+
+/* Carta: índice pegado bajo el encabezado y una fila por servicio. */
+.carta-indice { position: sticky; top: 64px; z-index: 10; background: rgba(0,0,0,0.92); backdrop-filter: blur(8px); border-top: 1px solid #1d1f22; border-bottom: 1px solid #1d1f22; }
+.carta-indice .wrap { display: flex; gap: 8px; overflow-x: auto; padding-top: 12px; padding-bottom: 12px; }
+.carta-indice a { flex: none; font-family: var(--tas-font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tas-lab-grey); border: 1px solid #3a3d42; border-radius: var(--tas-radius); padding: 6px 12px; }
+.carta-indice a:hover { color: var(--tas-white); border-color: var(--tas-white); }
+.carta-categoria { padding: clamp(56px, 8vw, 96px) 0 0; scroll-margin-top: 120px; }
+.carta-cabeza { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+.carta-fila { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 24px 0; border-top: 1px solid #1d1f22; }
+@media (max-width: 760px) { .carta-fila { grid-template-columns: 1fr; gap: 12px; } .carta-fila .btn { justify-self: start; } }
+
+/* Comparador de niveles (sección clara). */
+table.comparador { font-size: 15px; min-width: 760px; }
+table.comparador th[scope="row"] { font-weight: 400; border-bottom: 1px solid var(--tas-grey-100); }
+table.comparador td, table.comparador th { padding: 12px 10px; }
+
+.aviso-sitio { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border: 1px solid var(--tas-lab-grey); border-left: 6px solid var(--tas-white); padding: 16px 20px; font-size: 17px; }
+
+/* Concierge flotante (solo con número configurado). */
+.concierge { position: fixed; right: 20px; bottom: 20px; z-index: 30; background: var(--tas-white); color: var(--tas-black); font-family: var(--tas-font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; padding: 12px 16px; border-radius: var(--tas-radius); box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
+/* Contraste: el gris secundario sobre negro sube a ~8:1 (AA); en secciones claras sigue grey-600. */
+.sitio .muted { color: #9aa3ac; }
+.sitio .seccion-clara .muted { color: var(--tas-grey-600); }

@@ -1,0 +1,89 @@
+/**
+ * SITIO PÚBLICO: publicidad responsable. Si falla, se corrige el contenido, no el test.
+ */
+import { existsSync, readdirSync, readFileSync, statSync } from "fs";
+import { join, relative } from "path";
+import {
+  CONCIERGE_MENSAJE, CTA_RESERVA, DESPUES, FILAS_COMPARADOR, FORMAS, PASOS, PASOS_RESERVA, PLANES,
+  PREGUNTAS, PRIMERA_VISITA, PUERTAS, RESPALDO, SERVICIOS, CATEGORIAS,
+} from "../lib/sitio";
+import { check, done, section } from "./_assert";
+
+const raiz = join(__dirname, "..", "..");
+const textoConfig = JSON.stringify({ PLANES, SERVICIOS, PREGUNTAS, PASOS, PASOS_RESERVA, PUERTAS, FORMAS, FILAS_COMPARADOR, DESPUES, RESPALDO, PRIMERA_VISITA, CTA_RESERVA, CATEGORIAS, CONCIERGE_MENSAJE });
+function archivos(dir: string): string[] {
+  try {
+    return readdirSync(dir).flatMap((e) => { const p = join(dir, e); return statSync(p).isDirectory() ? archivos(p) : /\.tsx?$/.test(e) ? [p] : []; });
+  } catch { return []; }
+}
+const paginas = [...archivos(join(raiz, "app", "(sitio)")), ...archivos(join(raiz, "components", "sitio"))];
+const textoPaginas = paginas.map((f) => readFileSync(f, "utf8")).join("\n");
+const todo = textoConfig + textoPaginas;
+
+section("1. No se publicitan medicamentos (zona INVIMA)");
+for (const re of [/glp-?1/i, /semaglutid/i, /tirzepatid/i, /liraglutid/i, /ozempic/i, /wegovy/i, /mounjaro/i, /saxenda/i, /\bNAD\b/, /glutati[oó]n/i, /p[eé]ptido/i]) {
+  check(`sin ${re.source}`, !re.test(todo));
+}
+
+section("2. Lo que es indicación clínica se dice y no se reserva directo");
+for (const id of ["hiperbarica", "sueros", "thermage"]) {
+  const s = SERVICIOS.find((x) => x.id === id)!;
+  check(`${id}: por valoración, categoría 'indicación' y lo dice el texto`, s.reserva === "por_valoracion" && s.categoria === "indicacion" && /valoraci[oó]n|indicaci[oó]n/i.test(s.resumen));
+}
+check("nada de la categoría 'indicación' se agenda directo", SERVICIOS.filter((s) => s.categoria === "indicacion").every((s) => s.reserva === "por_valoracion"));
+check("lo de la sede no se agenda directo antes de abrir", SERVICIOS.filter((s) => s.modalidad === "sede").every((s) => s.reserva !== "agendar"));
+check("'por valoración' lleva a la valoración (/agenda), no a un pago", CTA_RESERVA.por_valoracion.href === "/agenda");
+check("la edad biológica dice que no es diagnóstico y va con lectura médica", /no es un diagn[oó]stico/i.test(SERVICIOS.find((s) => s.id === "edad_biologica")!.resumen) && /lectura/.test(SERVICIOS.find((s) => s.id === "edad_biologica")!.resumen));
+check("cada servicio pertenece a una categoría publicada", SERVICIOS.every((s) => CATEGORIAS.some((c) => c.id === s.categoria)));
+
+section("3. Membresías: lo que requiere indicación nunca viene incluido");
+for (const f of FILAS_COMPARADOR.filter((x) => x.indicacion)) {
+  check(`"${f.fila}": ningún nivel lo marca como incluido`, Object.values(f.v).every((v) => v !== true));
+}
+check("la fila de hiperbárica/sueros/Thermage está marcada como indicación", FILAS_COMPARADOR.some((f) => f.indicacion && /hiperb[aá]rica/i.test(f.fila) && /sueros/i.test(f.fila) && /thermage/i.test(f.fila)));
+check("cada fila del comparador tiene valor para cada nivel", FILAS_COMPARADOR.every((f) => PLANES.every((p) => p.id in f.v)));
+check("ningún plan incluye un servicio de indicación en su lista", PLANES.every((p) => p.incluye.every((i) => !/hiperb[aá]rica|sueros|thermage/i.test(i) || /indicaci[oó]n/i.test(i))));
+check("sin 'ilimitado' en ninguna parte (la frecuencia la fija el plan firmado)", !/ilimitad/i.test(todo));
+check("la valoración es la puerta recomendada (primera de tres)", PUERTAS.length === 3 && PUERTAS[0].id === "valoracion");
+check("los niveles de sede son lista de espera hasta abrir", PLANES.filter((p) => p.id.startsWith("club")).every((p) => p.listaEspera === true));
+
+section("4. Precios, duraciones y créditos: no se inventan");
+for (const p of PLANES) check(`plan ${p.id}: precio null (por definir) o entero positivo`, p.precio === null || (Number.isInteger(p.precio) && p.precio > 0));
+for (const s of SERVICIOS) check(`servicio ${s.id}: precio y duración null o enteros positivos`, [s.precioDesde, s.duracionMin].every((x) => x === null || (Number.isInteger(x) && x > 0)));
+check("sin cifras de pesos escritas a mano en las páginas", !/\$\s?\d|\d{1,3}(\.\d{3})+\s?(COP|pesos)/i.test(textoPaginas));
+
+section("5. Sin promesas");
+check("sin kilos ni plazos prometidos", !/(pierde|bajar[aá]s?|perder[aá]s?)[^.]{0,30}\d/i.test(todo) && !/\d+\s?(kg|kilos)\b/i.test(todo));
+check("sin 'garantizado' ni 'cura'", !/garantizad|\bcura(r|mos)?\b/i.test(todo));
+check("sin 'rejuvenece' ni 'revierte la edad'", !/rejuvenec|revierte (tu|la) edad|anti-?aging/i.test(todo));
+check("sin testimonios", !/testimonio/i.test(todo));
+
+section("6. Remedy Place: solo inspiración estructural");
+check("el sitio no nombra a Remedy Place", !/remedy/i.test(todo), paginas.filter((f) => /remedy/i.test(readFileSync(f, "utf8"))).map((f) => relative(raiz, f)));
+check("no hay imágenes externas en el sitio (fotos: solo de Nomádica)", !/https?:\/\/[^"'`]+\.(jpg|jpeg|png|webp|mp4)/i.test(textoPaginas));
+check("no se copian sus nombres de producto (Day Pass, Remedies, Tech-Remedies)", !/day ?pass|tech-?remed|the remedies/i.test(todo));
+
+section("7. Seguridad del paciente y datos");
+check("FAQ dice que no se atienden urgencias (123)", PREGUNTAS.some((q) => /123/.test(q.r)));
+check("FAQ: cero datos clínicos por WhatsApp/correo", PREGUNTAS.some((q) => /WhatsApp/.test(q.r)));
+check("el mensaje del concierge no trae datos de salud", !/salud|s[ií]ntoma|peso|diagn|medic|enfermedad|dolor/i.test(CONCIERGE_MENSAJE));
+check("la puerta del concierge advierte no compartir datos de salud", /no compartas datos de salud/i.test(PUERTAS.find((p) => p.id === "hablar")!.texto));
+check("el botón de concierge solo aparece con número configurado", /if \(!c\.externo\) return null/.test(readFileSync(join(raiz, "components", "sitio", "Concierge.tsx"), "utf8")));
+
+section("8. Todo enlace interno lleva a una página que existe");
+function existeRuta(href: string): boolean {
+  const ruta = href.split(/[?#]/)[0];
+  if (ruta === "/" || ruta === "") return true;
+  if (ruta === "/entrar") return existsSync(join(raiz, "app", "entrar", "page.tsx"));
+  if (ruta.startsWith("/m/")) return existsSync(join(raiz, "app", ...ruta.split("/").filter(Boolean), "page.tsx"));
+  return existsSync(join(raiz, "app", "(sitio)", ...ruta.split("/").filter(Boolean), "page.tsx"));
+}
+const hrefs = new Set<string>([
+  ...PUERTAS.map((p) => p.href),
+  ...Object.values(CTA_RESERVA).map((c) => c.href),
+  ...Array.from(textoPaginas.matchAll(/href[=:]\s*["'`{(]*["'`](\/[^"'`$]*)["'`]/g), (m) => m[1]),
+  ...Array.from(readFileSync(join(raiz, "app", "sitemap.ts"), "utf8").matchAll(/"(\/[a-z-]+)"/g), (m) => m[1]),
+]);
+for (const h of hrefs) check(`existe ${h}`, existeRuta(h));
+
+done();
