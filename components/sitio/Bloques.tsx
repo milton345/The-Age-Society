@@ -1,4 +1,7 @@
+import { Fragment } from "react";
 import Link from "next/link";
+import { Foto, PieFoto } from "./Foto";
+import type { FotoId } from "@/lib/fotos";
 import {
   CATEGORIAS, CTA_RESERVA, FECHAS, FILAS_COMPARADOR, MODALIDAD, PLANES, PREGUNTAS, SERVICIOS,
   textoDuracion, type Categoria, type Celda, type Plan, type Servicio,
@@ -17,13 +20,13 @@ export function TarjetasPlanes() {
         <article key={p.id} className={`plan${p.destacado ? " plan-destacado" : ""}`}>
           <div>
             <p className="etiqueta">{p.unico ? "Entrada" : "Membresía"} · {p.listaEspera ? "lista de espera" : `desde ${p.desde}`}</p>
-            <h3 style={{ fontSize: 28, fontWeight: 400, margin: "8px 0 4px" }}>{p.nombre}</h3>
+            <h3 className="subtitular" style={{ margin: "8px 0 4px" }}>{p.nombre}</h3>
             <p className="muted" style={{ margin: 0 }}>{p.bajada}</p>
           </div>
           <Precio plan={p} />
           <ul>{p.incluye.map((i) => <li key={i}>{i}</li>)}</ul>
           <Link className={`btn ${p.destacado ? "btn-primary" : "btn-claro"}`} href={p.listaEspera ? "/entrar?modo=registro" : "/agenda"} style={{ marginTop: "auto", alignSelf: "flex-start" }}>
-            {p.unico ? "Agenda tu valoración" : p.listaEspera ? "Lista de espera" : "Empieza con la valoración"}
+            {p.unico ? "Agenda tu consulta" : p.listaEspera ? "Lista de espera" : "Empieza por la consulta"}
           </Link>
         </article>
       ))}
@@ -73,7 +76,7 @@ export function TarjetaServicio({ s }: { s: Servicio }) {
     <article className="celda">
       <Meta s={s} />
       <div>
-        <h3 style={{ fontSize: 26, fontWeight: 400, margin: "0 0 8px" }}>{s.nombre}</h3>
+        <h3 className="subtitular">{s.nombre}</h3>
         <p className="muted" style={{ margin: 0 }}>{s.resumen}</p>
       </div>
     </article>
@@ -92,7 +95,7 @@ export function Carta() {
         <section key={c.id} id={c.id} className="carta-categoria">
           <div className="wrap">
             <div className="carta-cabeza">
-              <h2 className="titular" style={{ margin: 0 }}>{c.nombre}</h2>
+              <h2 className="titular" style={{ margin: 0 }}><Rotulo t={`${c.nombre}.`} /></h2>
               <p className="muted" style={{ margin: 0, maxWidth: 420 }}>{c.bajada}</p>
             </div>
             {SERVICIOS.filter((s) => s.categoria === c.id).map((s) => {
@@ -100,7 +103,7 @@ export function Carta() {
               return (
                 <article key={s.id} className="carta-fila">
                   <div>
-                    <h3 style={{ fontSize: 24, fontWeight: 400, margin: "0 0 4px" }}>{s.nombre}</h3>
+                    <h3>{s.nombre}</h3>
                     <p className="muted" style={{ margin: 0 }}>{s.resumen}</p>
                   </div>
                   <Meta s={s} />
@@ -121,7 +124,7 @@ export function Pasos({ pasos, acento = false }: { pasos: { n: string; titulo: s
       {pasos.map((p) => (
         <div key={p.n} className="celda">
           <span className="numero" style={acento ? { color: "var(--tas-red)" } : undefined}>{p.n}</span>
-          <div><h3 style={{ fontSize: 22, fontWeight: 500, margin: "0 0 6px" }}>{p.titulo}</h3><p className="muted" style={{ margin: 0 }}>{p.texto}</p></div>
+          <div><h3 className="subtitular">{p.titulo}</h3><p className="muted" style={{ margin: 0 }}>{p.texto}</p></div>
         </div>
       ))}
     </div>
@@ -138,27 +141,64 @@ export function Preguntas({ items = PREGUNTAS }: { items?: { p: string; r: strin
   );
 }
 
-export function BandaCTA({ titulo = "Todo empieza con una valoración.", texto = `Telemedicina desde ${FECHAS.telemedicina}. Sede en Medellín ${FECHAS.sede}.` }: { titulo?: string; texto?: string }) {
+/** Cierre de página: degradado negro → Signal Red, como "The future is now" de Nomádica. */
+export function BandaCTA({ titulo = "Todo empieza con una consulta.", texto = `Telemedicina desde ${FECHAS.telemedicina}. Sede en Medellín ${FECHAS.sede}.` }: { titulo?: string; texto?: string }) {
   return (
-    <section className="seccion">
-      <div className="wrap row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
-        <div>
-          <h2 className="titular">{titulo}</h2>
-          <p className="lead" style={{ margin: 0 }}>{texto}</p>
+    <section className="seccion degradado">
+      <div className="wrap">
+        <Folio izq="Empieza" der="Medellín · 2027" />
+        <h2 className="display" style={{ maxWidth: 1100 }}><Rotulo t={titulo} /></h2>
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-end", marginTop: "clamp(40px, 8vw, 120px)" }}>
+          <p className="subtitular" style={{ margin: 0, maxWidth: 560, fontSize: "clamp(24px, 2.2vw, 30px)" }}>{texto}</p>
+          <Link className="btn btn-blanco" href="/agenda">Agenda tu consulta</Link>
         </div>
-        <Link className="btn btn-primary" href="/agenda">Agenda tu valoración</Link>
       </div>
     </section>
   );
 }
 
-export function Cabecera({ etiqueta, titulo, texto }: { etiqueta: string; titulo: string; texto: string }) {
+/** Titular con el punto final en rojo (firma tipográfica de Nomádica). "\n" = salto de línea. */
+export function Rotulo({ t }: { t: string }) {
+  const conPunto = t.endsWith(".");
+  const lineas = (conPunto ? t.slice(0, -1) : t).split("\n");
   return (
-    <section style={{ padding: "clamp(64px, 12vw, 160px) 0 clamp(48px, 6vw, 80px)" }}>
+    <>
+      {lineas.map((l, i) => <Fragment key={i}>{i > 0 && <br />}{l}</Fragment>)}
+      {conPunto && <span className="pto">.</span>}
+    </>
+  );
+}
+
+/** Fila técnica de las láminas: "THE AGE SOCIETY · <sección>" a la izquierda y un dato a la derecha. */
+export function Folio({ izq, der }: { izq: string; der?: string }) {
+  return (
+    <p className="folio"><span>The Age Society · {izq}</span>{der && <span>{der}</span>}</p>
+  );
+}
+
+export function Cabecera({ etiqueta, titulo, texto, foto, pie = "Fotografía · imagen de referencia" }: {
+  etiqueta: string; titulo: string; texto: string; foto?: FotoId; pie?: string;
+}) {
+  const cuerpo = (
+    <div>
+      <p className="etiqueta punto-rojo">{etiqueta}</p>
+      <h1 className="display" style={{ fontSize: "clamp(48px, 8vw, 128px)" }}><Rotulo t={titulo} /></h1>
+      <p className="lead" style={{ marginTop: 24 }}>{texto}</p>
+    </div>
+  );
+  return (
+    <section className="cabecera">
       <div className="wrap">
-        <p className="etiqueta punto-rojo">{etiqueta}</p>
-        <h1 className="display" style={{ fontSize: "clamp(40px, 7vw, 104px)" }}>{titulo}</h1>
-        <p className="lead">{texto}</p>
+        <Folio izq={etiqueta.split(" · ")[0]} der="Medellín · 2027" />
+        {foto ? (
+          <div className="cabecera-foto">
+            {cuerpo}
+            <figure>
+              <Foto id={foto} sizes="(max-width: 860px) 100vw, 40vw" prioridad />
+              <figcaption><PieFoto>{pie}</PieFoto></figcaption>
+            </figure>
+          </div>
+        ) : cuerpo}
       </div>
     </section>
   );

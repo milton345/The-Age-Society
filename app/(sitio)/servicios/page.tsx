@@ -12,7 +12,7 @@ export default function Servicios() {
         <div className="wrap">{CATEGORIAS.map((c) => <a key={c.id} href={`#${c.id}`}>{c.nombre}</a>)}</div>
       </nav>
       <Carta />
-      <BandaCTA titulo="Lo clínico empieza por la valoración." />
+      <BandaCTA titulo="Lo clínico empieza por la consulta." />
     </>
   );
 }

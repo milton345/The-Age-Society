@@ -34,3 +34,9 @@
 - El PDF de Nomádica es una imagen rasterizada (sin vectores). Los trazados de `lib/marca.ts` y `public/marca/*.svg` se calcaron con potrace a 11384 px. 🔴 **Pedir a Nomádica el SVG/AI fuente** y reemplazar los trazados (los componentes no cambian).
 - Favicon: la estrella en Signal Red (`app/icon.svg`).
 - **Tipografía:** "la misma del logo". Nomádica no dio el nombre. La sustituta libre más parecida es **Instrument Sans** (OFL), y está en el único token `--tas-font-sans`. 🔴 Confirmar con Nomádica el nombre real y su licencia web.
+
+## Forma del sitio y fotografía (11-dic-2026, ronda 1b)
+- El sitio sigue la **Presentación 02** y el moodboard aprobado. Los detalles están en `docs/sitio_publico.md`, sección "Ronda 1b".
+- En el **sitio**, el rojo puede ser fondo de un bloque, como lo usa Nomádica. En la **app clínica** sigue siendo solo acento.
+- El texto pequeño sobre rojo va en negro, porque el blanco sobre #FF1E00 no pasa AA. El texto blanco sobre rojo solo se usa en titulares grandes.
+- **Fotografía:** la dirección es rostro con luz roja, en penumbra y editorial. Mientras no haya sesión propia, se usa stock con licencia Unsplash. 🔴 **Pedir a Nomádica (sesión 15-dic) la dirección de la sesión de fotos** y reemplazar `public/fotos`.

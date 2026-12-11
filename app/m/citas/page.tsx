@@ -15,7 +15,7 @@ const ESTADO: Record<string, string> = {
   completada: "Realizada",
   no_asistio: "No asistió",
 };
-const TIPO: Record<string, string> = { inicial: "Valoración inicial", control: "Control", lectura: "Lectura de resultados" };
+const TIPO: Record<string, string> = { inicial: "Consulta de longevidad", control: "Control", lectura: "Lectura de resultados" };
 
 async function pagar(fd: FormData) {
   "use server";

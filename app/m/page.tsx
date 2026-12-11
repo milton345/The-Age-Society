@@ -43,7 +43,7 @@ export default async function MiembroInicio({ searchParams }: { searchParams: Pr
             {proxima.status === "pendiente_pago" && <p style={{ color: "var(--tas-lab-grey)" }}>Pendiente de pago</p>}
           </>
         ) : (
-          <p style={{ color: "var(--tas-lab-grey)" }}>Tu camino empieza con la consulta de valoración.</p>
+          <p style={{ color: "var(--tas-lab-grey)" }}>Tu camino empieza con la consulta de longevidad.</p>
         )}
       </div>
       {sp.ok === "preconsulta" && <p role="status">Preconsulta enviada. Tu médico la leerá antes de verte.</p>}

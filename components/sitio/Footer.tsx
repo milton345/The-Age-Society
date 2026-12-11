@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Estrella } from "@/components/Estrella";
+import { Estrella, Logo } from "@/components/Estrella";
 import { NAV } from "./Header";
 import { FECHAS } from "@/lib/sitio";
 
@@ -39,7 +39,8 @@ export function SitioFooter() {
             <p>Tus datos de salud nunca viajan por WhatsApp ni por correo.</p>
           </div>
         </div>
-        <p className="marquesina" style={{ marginTop: 48 }}><span>© {new Date().getFullYear()} The Age Society</span><span>theagesociety.com</span><span>Operado por SALUTEC S.A.S.</span><span>Textos en revisión jurídica</span></p>
+        <div className="logo-grande" aria-hidden="true"><Logo variante="horizontal" color="currentColor" size={80} /></div>
+        <p className="marquesina" style={{ marginTop: 32 }}><span>© {new Date().getFullYear()} The Age Society</span><span>theagesociety.com</span><span>Operado por SALUTEC S.A.S.</span><span>Textos en revisión jurídica</span><span>Fotografías de referencia: Unsplash</span></p>
       </div>
     </footer>
   );

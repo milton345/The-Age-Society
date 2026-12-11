@@ -32,7 +32,7 @@ El 11-dic-2026 una sesión auxiliar revisó 7 páginas del sitio con un navegado
 
 | Qué | Dónde se llena |
 |---|---|
-| Precio de la valoración y de cada membresía (COP) | `PLANES[].precio` |
+| Precio de la consulta de longevidad y de cada membresía (COP) | `PLANES[].precio` |
 | Nombres definitivos de los niveles (hoy: Medicina, Club, Club Plus) | `PLANES[].nombre` |
 | Créditos mensuales de luz roja y masaje por nivel | `FILAS_COMPARADOR` |
 | Tarifa de miembro (% o valor) en lo que requiere indicación | `FILAS_COMPARADOR` |
@@ -40,17 +40,19 @@ El 11-dic-2026 una sesión auxiliar revisó 7 páginas del sitio con un navegado
 | Precio "desde" y duración de cada servicio | `SERVICIOS[].precioDesde`, `duracionMin` |
 | ¿Cupo de miembros en la sede? | No está en el sitio. Se agrega si se decide. |
 | Número de WhatsApp del concierge | `NEXT_PUBLIC_WHATSAPP_CONCIERGE` en Vercel |
-| Fotografía (Nomádica) y bio del director médico | Reemplaza la luz roja abstracta |
+| Fotografía propia (sesión de fotos) y bio del director médico | Reemplaza las fotos de stock de `public/fotos` (ver `lib/fotos.ts`) |
 
 ## Requiere validación externa
 
 - **Publicidad de servicios de salud** (normas colombianas de publicidad en salud; los equipos de estética médica son dispositivos médicos y su publicidad toca INVIMA): concepto legal antes de poner `NEXT_PUBLIC_SITE_INDEXABLE=true`.
 - **Concierge por WhatsApp** (Ley 1581/2012): aunque el sitio advierte no compartir datos de salud, alguien puede escribirlos. Hace falta un protocolo para el equipo y un aviso de privacidad del canal.
 - **Habilitación REPS de telemedicina** antes de abrir la agenda real.
+- **Qué servicio cae en cada fase de la sede** (fase 1 sin habilitación; fase 2 con la IPS habilitada). El sitio pone en fase médica la consulta presencial, la medición funcional y todo lo que requiere indicación. Falta confirmar con el abogado sanitario la crio, la cama de magnetoterapia con luz roja y el masaje.
+- **Fotos de stock con personas** (Unsplash no garantiza autorizaciones de modelo): sirven para el sitio mientras tanto, no para pauta pagada.
 
 ## Reglas que el test hace cumplir
 
-`scripts/test_sitio.ts` falla si: aparece un medicamento o principio activo; algo de "indicación" se agenda directo o un nivel lo marca como incluido; aparece "ilimitado"; un precio, duración o crédito no es `null` o un entero positivo; hay promesas (kilos, plazos, "garantizado", "cura", "rejuvenece") o testimonios; se nombra a Remedy Place o se usan sus nombres de producto; hay imágenes externas; el concierge lleva datos de salud o aparece sin número; o un enlace interno lleva a una página que no existe.
+`scripts/test_sitio.ts` falla si: aparece un medicamento o principio activo; algo de "indicación" se agenda directo o un nivel lo marca como incluido; aparece "ilimitado"; un precio, duración o crédito no es `null` o un entero positivo; hay promesas (kilos, plazos, "garantizado", "cura", "rejuvenece") o testimonios; se nombra a Remedy Place o se usan sus nombres de producto; hay imágenes externas o una foto sin crédito; falta el lenguaje del MAESTRO (consulta de longevidad, exámenes en la consulta, fases); el concierge lleva datos de salud o aparece sin número; o un enlace interno lleva a una página que no existe.
 
 ## Ronda 1 de cambios (11-dic)
 - Logo oficial (estrella radial, apilado) y tipografía Instrument Sans. Ver `docs/marca/README.md`.
@@ -63,3 +65,23 @@ El 11-dic-2026 una sesión auxiliar revisó 7 páginas del sitio con un navegado
 - No se publica lo pendiente de decidir: rodillo, botas de compresión ni péptidos.
 - Sede: **junio–julio de 2027, por fases** (primero el club de bienestar; después, los servicios médicos presenciales). La sede suma "Movimiento" y "Club social".
 - Pie de página: "Operado por SALUTEC S.A.S."
+
+## Ronda 1b: forma y lenguaje según Nomádica y el MAESTRO (11-dic)
+
+**Forma.** Toma la Presentación 02 (propuestas de logotipo) y el moodboard aprobado ("The New Code — Ciencia contemporánea"):
+- **Hero:** foto a sangre con luz roja sobre el rostro (lámina 21). Arriba, el folio en rojo: Medellín · The Age Society · 2027.
+- **Titulares:** grandes, de peso medio, con la interletra apretada y el **punto final en rojo** (componente `Rotulo`).
+- **Folio técnico** en cada bloque: "THE AGE SOCIETY · SECCIÓN" con el número de lámina ("02 / 09"). Es el componente `Folio`.
+- **Bloques de la paleta:** el manifiesto va en Signal Red, "Cómo funciona" en Lab Grey, y las secciones claras en blanco. El cierre de cada página es un degradado de negro a rojo ("The future is now").
+- **Mosaico de servicios:** una pieza con foto y cuatro en rojo, gris, blanco y negro, como las rejillas de aplicaciones del logo. Las etiquetas van en cajas negras, como el universo visual del moodboard.
+- **Pie:** el logo horizontal a todo el ancho.
+- **Fotos:** stock con licencia Unsplash en `public/fotos`, con créditos en `public/fotos/CREDITOS.md`. Donde se pueda confundir con la sede o con un equipo, la foto lleva el pie "imagen de referencia". Las fotos de las láminas de Nomádica son referencias de terceros y **no se publican**.
+
+**Lenguaje e información (MAESTRO 11-dic).**
+- La puerta de entrada se llama **"Consulta de longevidad"**. Los botones dicen "Agenda tu consulta", no "valoración". El protocolo interno sigue siendo TAS-P01 (valoración inicial).
+- **La primera consulta la hace el Dr. Milton Lara.** Lo dicen el servicio, la puerta de la agenda, el plan de entrada y las preguntas frecuentes.
+- **Los exámenes se piden en la consulta**, no antes. Se quitó "panel base de longevidad" del plan de entrada: ahora dice "Orden de exámenes según tu caso". "Laboratorios" pasó a llamarse "exámenes".
+- **Fases de la sede:** fase 1, club de bienestar; fase 2, servicios médicos con la IPS habilitada. Lo dicen la home, La sede, Recuperación, Membresías y la carta.
+- "Médicos con registro" ya no dice "te atienden médicos": dice que **cada acto médico lo firma** un médico inscrito en el ReTHUS. Según el MAESTRO, el seguimiento lo hacen otras personas del equipo.
+- El masaje se describe como "de recuperación", no "terapéutico".
+- La app del paciente también usa "Consulta de longevidad" en sus etiquetas.

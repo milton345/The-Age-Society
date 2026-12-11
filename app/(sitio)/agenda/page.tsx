@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Cabecera, Pasos } from "@/components/sitio/Bloques";
+import { Cabecera, Folio, Pasos, Rotulo } from "@/components/sitio/Bloques";
 import { enlaceConcierge } from "@/components/sitio/Concierge";
 import { FECHAS, PASOS_RESERVA, PUERTAS } from "@/lib/sitio";
 import { getSesion } from "@/lib/session";
@@ -27,7 +27,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<P
     sp.servicio === "control"
       ? { texto: "Los controles se agendan desde tu espacio, con el médico que te atiende.", boton: sesion ? "Ir a mi espacio" : "Entrar", href: sesion ? (paciente ? "/m/citas/nueva" : homeFor(sesion.role)) : "/entrar" }
       : sp.modalidad === "sede" || sp.servicio === "recuperacion"
-        ? { texto: `La sede abre ${FECHAS.sede}. Crea tu cuenta y te avisamos dentro de tu espacio. Mientras tanto, puedes empezar con la valoración por telemedicina.`, boton: "Unirme a la lista de espera", href: "/entrar?modo=registro" }
+        ? { texto: `La sede abre ${FECHAS.sede}. Crea tu cuenta y te avisamos dentro de tu espacio. Mientras tanto, puedes empezar con la consulta de longevidad por telemedicina.`, boton: "Unirme a la lista de espera", href: "/entrar?modo=registro" }
         : null;
 
   return (
@@ -52,7 +52,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<P
               return (
                 <article key={p.id} className={`plan${i === 0 ? " plan-destacado" : ""}`}>
                   <p className="etiqueta" style={{ margin: 0 }}>{i === 0 ? <span className="punto-rojo">{p.etiqueta}</span> : p.etiqueta}</p>
-                  <h2 style={{ fontSize: 32, fontWeight: 300, margin: 0, letterSpacing: "-0.02em" }}>{p.titulo}</h2>
+                  <h2 className="subtitular" style={{ fontSize: 34, margin: 0 }}>{p.titulo}</h2>
                   <p className="muted" style={{ margin: 0 }}>{p.texto}</p>
                   {externo ? (
                     <a className="btn btn-claro" href={destino} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto", alignSelf: "flex-start" }}>{p.boton}</a>
@@ -67,8 +67,8 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<P
       </section>
       <section className="seccion seccion-clara">
         <div className="wrap">
-          <p className="etiqueta">Cómo es la reserva</p>
-          <h2 className="titular">Cuatro pasos, en tu espacio privado.</h2>
+          <Folio izq="Cómo es la reserva" />
+          <h2 className="titular"><Rotulo t="Cuatro pasos, en tu espacio privado." /></h2>
           <div style={{ marginTop: 32 }}><Pasos pasos={PASOS_RESERVA} /></div>
           <p className="muted" style={{ fontSize: 13, marginTop: 16 }}>No atendemos urgencias. Ante una urgencia, llama al 123.</p>
         </div>

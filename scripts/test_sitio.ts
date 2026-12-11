@@ -5,12 +5,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { join, relative } from "path";
 import {
   CONCIERGE_MENSAJE, CTA_RESERVA, DESPUES, FILAS_COMPARADOR, FORMAS, PASOS, PASOS_RESERVA, PLANES,
-  PREGUNTAS, PRIMERA_VISITA, PUERTAS, RESPALDO, SERVICIOS, CATEGORIAS,
+  PREGUNTAS, PRIMERA_VISITA, PUERTAS, RESPALDO, SERVICIOS, CATEGORIAS, FASES,
 } from "../lib/sitio";
+import { FOTOS, rutaFoto } from "../lib/fotos";
 import { check, done, section } from "./_assert";
 
 const raiz = join(__dirname, "..", "..");
-const textoConfig = JSON.stringify({ PLANES, SERVICIOS, PREGUNTAS, PASOS, PASOS_RESERVA, PUERTAS, FORMAS, FILAS_COMPARADOR, DESPUES, RESPALDO, PRIMERA_VISITA, CTA_RESERVA, CATEGORIAS, CONCIERGE_MENSAJE });
+const textoConfig = JSON.stringify({ PLANES, SERVICIOS, PREGUNTAS, PASOS, PASOS_RESERVA, PUERTAS, FORMAS, FILAS_COMPARADOR, DESPUES, RESPALDO, PRIMERA_VISITA, CTA_RESERVA, CATEGORIAS, CONCIERGE_MENSAJE, FASES, FOTOS });
 function archivos(dir: string): string[] {
   try {
     return readdirSync(dir).flatMap((e) => { const p = join(dir, e); return statSync(p).isDirectory() ? archivos(p) : /\.tsx?$/.test(e) ? [p] : []; });
@@ -68,8 +69,30 @@ check("sin testimonios", !/testimonio/i.test(todo));
 
 section("6. Remedy Place: solo inspiración estructural");
 check("el sitio no nombra a Remedy Place", !/remedy/i.test(todo), paginas.filter((f) => /remedy/i.test(readFileSync(f, "utf8"))).map((f) => relative(raiz, f)));
-check("no hay imágenes externas en el sitio (fotos: solo de Nomádica)", !/https?:\/\/[^"'`]+\.(jpg|jpeg|png|webp|mp4)/i.test(textoPaginas));
+check("no hay imágenes externas en el sitio (fotos: archivos locales en public/fotos)", !/https?:\/\/[^"'`]+\.(jpg|jpeg|png|webp|mp4)/i.test(textoPaginas));
 check("no se copian sus nombres de producto (Day Pass, Remedies, Tech-Remedies)", !/day ?pass|tech-?remed|the remedies/i.test(todo));
+
+section("6b. Fotografía: con licencia, con crédito y sin hacerse pasar por la sede");
+const dirFotos = join(raiz, "public", "fotos");
+const creditos = existsSync(join(dirFotos, "CREDITOS.md")) ? readFileSync(join(dirFotos, "CREDITOS.md"), "utf8") : "";
+check("existe public/fotos/CREDITOS.md con la licencia", /Unsplash License|licencia/i.test(creditos));
+const archivosFoto = existsSync(dirFotos) ? readdirSync(dirFotos).filter((f) => f !== "CREDITOS.md") : [];
+for (const f of archivosFoto) check(`${f}: aparece en CREDITOS.md`, creditos.includes(f));
+for (const [id, f] of Object.entries(FOTOS)) {
+  for (const w of f.anchos) check(`foto ${id} ${w}: el archivo existe`, existsSync(join(raiz, "public", rutaFoto(id as keyof typeof FOTOS, w))));
+  check(`foto ${id}: autor, fuente y texto alternativo`, f.autor.length > 0 && /^https:\/\/unsplash\.com\/photos\//.test(f.fuente) && f.alt.length > 10 && creditos.includes(f.fuente));
+}
+check("las fotos de referencia lo dicen en la página", /imagen de referencia/i.test(textoPaginas));
+check("CREDITOS.md dice que ninguna foto es de la sede ni de pacientes", /ninguna foto es de la sede/i.test(creditos) && /pacientes/i.test(creditos));
+
+section("6c. Lenguaje e información (MAESTRO 11-dic)");
+check("la puerta de entrada se llama 'Consulta de longevidad'", SERVICIOS.find((x) => x.id === "valoracion")!.nombre === "Consulta de longevidad");
+check("la primera consulta la hace el Dr. Milton Lara (lo dice el servicio)", /Milton Lara/.test(SERVICIOS.find((x) => x.id === "valoracion")!.resumen));
+check("los exámenes se piden en la consulta, no antes", PREGUNTAS.some((q) => /se piden en la consulta/i.test(q.r)) && /en la misma consulta/i.test(SERVICIOS.find((x) => x.id === "valoracion")!.resumen));
+check("ningún plan ofrece un panel de laboratorios fijo antes de la consulta", !/panel base/i.test(textoConfig));
+check("sin 'Agenda tu valoración' en el sitio (ahora es 'consulta')", !/agenda tu valoraci/i.test(todo));
+check("la sede abre por fases y el sitio lo dice", FASES.length === 2 && /habilita/i.test(FASES[1].texto) && /por fases/i.test(textoPaginas));
+check("el operador aparece en el pie (SALUTEC S.A.S.)", /SALUTEC S\.A\.S\./.test(textoPaginas));
 
 section("7. Seguridad del paciente y datos");
 check("FAQ dice que no se atienden urgencias (123)", PREGUNTAS.some((q) => /123/.test(q.r)));
