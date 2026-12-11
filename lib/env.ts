@@ -19,3 +19,11 @@ export function serviceRoleKey(): string | null {
 export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 }
+
+/** Dominio de producción (comprado en Porkbun). La URL efectiva sale de NEXT_PUBLIC_SITE_URL. */
+export const DOMINIO_PRODUCCION = "theagesociety.com";
+
+/** ¿Se permite indexar? Solo si se pide explícitamente (producción con concepto legal). */
+export function sitioIndexable(): boolean {
+  return (process.env.NEXT_PUBLIC_SITE_INDEXABLE || "").trim() === "true";
+}
