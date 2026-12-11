@@ -11,9 +11,9 @@ export default function Recuperacion() {
       <section style={{ paddingBottom: 96 }}>
         <div className="wrap stack">
           <p className="etiqueta punto-rojo">Bienestar</p>
-          <Servicios pilar={["recuperacion"]} />
-          <p className="etiqueta punto-rojo" style={{ marginTop: 48 }}>Estética</p>
-          <Servicios pilar={["estetica"]} />
+          <Servicios categorias={["recuperacion"]} />
+          <p className="etiqueta punto-rojo" style={{ marginTop: 48 }}>Por indicación médica</p>
+          <Servicios categorias={["indicacion"]} />
         </div>
       </section>
       <section className="seccion seccion-clara">

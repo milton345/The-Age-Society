@@ -3,5 +3,5 @@ import { siteUrl } from "@/lib/env";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
-  return ["", "/membresias", "/medicina", "/recuperacion", "/la-sede", "/preguntas"].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" }));
+  return ["", "/agenda", "/servicios", "/membresias", "/medicina", "/recuperacion", "/la-sede", "/preguntas"].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" }));
 }

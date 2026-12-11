@@ -1,12 +1,21 @@
 import Link from "next/link";
 import { Estrella } from "@/components/Estrella";
-import { BandaCTA, Preguntas, Servicios, TarjetasPlanes } from "@/components/sitio/Bloques";
-import { FECHAS, PASOS } from "@/lib/sitio";
+import { BandaCTA, Pasos, Preguntas } from "@/components/sitio/Bloques";
+import { DESPUES, DIRECCION_MEDICA, FECHAS, FORMAS, PASOS, RESPALDO } from "@/lib/sitio";
+
+/** Mosaico de la home: una pieza grande (la entrada médica) y cuatro chicas. */
+const MOSAICO = [
+  { href: "/medicina", etiqueta: "Medicina · telemedicina y sede", titulo: "Consulta de valoración", texto: "Historia completa, examen, riesgo y un plan firmado por tu médico. Así empieza todo." },
+  { href: "/medicina", etiqueta: "Medicina", titulo: "Laboratorios y edad biológica", texto: "Con la lectura de tu médico. Nunca un número suelto." },
+  { href: "/recuperacion", etiqueta: "Sede", titulo: "Recuperación", texto: "Contraste, crio, luz roja, masaje." },
+  { href: "/servicios#indicacion", etiqueta: "Por valoración", titulo: "Por indicación médica", texto: "Hiperbárica, sueros y Thermage FLX." },
+  { href: "/medicina#app", etiqueta: "Entre visitas", titulo: "La app", texto: "Plan, check-in semanal y señales de alarma." },
+];
 
 export default function Inicio() {
   return (
     <>
-      {/* 1 · Hero a pantalla completa, un CTA */}
+      {/* 1 · Hero: un CTA principal, uno secundario y la barra de reserva pegada abajo */}
       <section className="hero">
         <div className="wrap">
           <p className="etiqueta punto-rojo">Medellín · Telemedicina desde {FECHAS.telemedicina}</p>
@@ -14,76 +23,90 @@ export default function Inicio() {
           <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-end", marginTop: 32 }}>
             <p className="lead" style={{ margin: 0 }}>Consulta médica seria, laboratorios con lectura médica, recuperación y una app que te acompaña entre visitas.</p>
             <div className="row">
-              <Link className="btn btn-primary" href="/entrar?modo=registro">Agenda tu valoración</Link>
-              <Link className="btn btn-claro" href="/membresias">Ver membresías</Link>
+              <Link className="btn btn-primary" href="/agenda">Agenda tu valoración</Link>
+              <Link className="btn btn-claro" href="/servicios">Ver la carta</Link>
             </div>
           </div>
+          <form className="barra-reserva" action="/agenda" method="get" aria-label="Empieza tu reserva">
+            <label>
+              <span>Modalidad</span>
+              <select name="modalidad" defaultValue="telemedicina">
+                <option value="telemedicina">Telemedicina · desde {FECHAS.telemedicina}</option>
+                <option value="sede">Sede Medellín · lista de espera</option>
+              </select>
+            </label>
+            <label>
+              <span>Qué buscas</span>
+              <select name="servicio" defaultValue="valoracion">
+                <option value="valoracion">Valoración inicial</option>
+                <option value="control">Control (ya soy miembro)</option>
+                <option value="recuperacion">Recuperación en la sede</option>
+              </select>
+            </label>
+            <button className="btn btn-primary" type="submit">Continuar</button>
+          </form>
         </div>
       </section>
 
-      {/* 2 · Manifiesto */}
+      {/* 2 · Mosaico de servicios */}
       <section className="seccion">
-        <div className="wrap grid-2" style={{ alignItems: "start" }}>
-          <p className="etiqueta">Qué es The Age Society</p>
-          <div>
-            <h2 className="titular">Ciencia contemporánea, aplicada a una persona: tú.</h2>
-            <p className="lead">Primero te conocemos. Después decidimos juntos qué tiene sentido para ti y qué no. Cada plan lo escribe y lo firma un médico; la tecnología calcula, el médico decide.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* 3 · Tres pilares */}
-      <section className="seccion" style={{ paddingTop: 0, borderTop: "none" }}>
         <div className="wrap">
-          <div className="rejilla rejilla-3">
-            {[
-              { href: "/medicina", n: "01", t: "Medicina", d: "Valoración, laboratorios por objetivo, edad biológica con lectura médica y controles." },
-              { href: "/recuperacion", n: "02", t: "Recuperación", d: "Contraste, crio, luz roja, masaje. Hiperbárica y sueros solo con indicación médica." },
-              { href: "/medicina#app", n: "03", t: "La app", d: "Tu plan firmado, tu check-in semanal y tus resultados, siempre con la lectura de tu médico." },
-            ].map((p) => (
-              <Link key={p.n} href={p.href} className="celda" style={{ minHeight: 320 }}>
-                <span className="numero" style={{ color: "var(--tas-red)" }}>{p.n}</span>
-                <div><h3 style={{ fontSize: 32, fontWeight: 400, margin: "0 0 8px" }}>{p.t} →</h3><p className="muted" style={{ margin: 0 }}>{p.d}</p></div>
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-end", marginBottom: 32 }}>
+            <div><p className="etiqueta">Lo que hacemos</p><h2 className="titular" style={{ margin: 0 }}>Medicina primero. Lo demás, con criterio.</h2></div>
+            <Link className="btn btn-claro" href="/servicios">Toda la carta</Link>
+          </div>
+          <div className="rejilla mosaico">
+            {MOSAICO.map((m, i) => (
+              <Link key={m.titulo} href={m.href} className={`pieza${i === 0 ? " pieza-grande" : ""}`}>
+                <p className="etiqueta" style={{ margin: 0 }}>{m.etiqueta}</p>
+                <div>
+                  <h3 style={{ fontSize: i === 0 ? "clamp(32px, 4vw, 48px)" : 24, fontWeight: 300, margin: "0 0 8px", letterSpacing: "-0.02em" }}>{m.titulo} →</h3>
+                  <p className="muted" style={{ margin: 0 }}>{m.texto}</p>
+                </div>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4 · Cómo funciona (claro: datos) */}
+      {/* 3 · Manifiesto */}
+      <section className="seccion">
+        <div className="wrap">
+          <p className="cita">Primero te conocemos. Después decidimos contigo qué tiene sentido y qué no. La tecnología calcula; <span style={{ color: "var(--tas-red)" }}>el médico decide y firma.</span></p>
+        </div>
+      </section>
+
+      {/* 4 · Cómo funciona (sección clara: datos) */}
       <section className="seccion seccion-clara">
         <div className="wrap">
           <p className="etiqueta">Cómo funciona</p>
           <h2 className="titular">Cuatro pasos. Un médico en cada uno.</h2>
-          <div className="rejilla rejilla-4" style={{ marginTop: 32 }}>
-            {PASOS.map((p) => (
-              <div key={p.n} className="celda">
-                <span className="numero">{p.n}</span>
-                <div><h3 style={{ fontSize: 22, fontWeight: 500, margin: "0 0 6px" }}>{p.titulo}</h3><p className="muted" style={{ margin: 0 }}>{p.texto}</p></div>
-              </div>
-            ))}
+          <div style={{ marginTop: 32 }}><Pasos pasos={PASOS} /></div>
+        </div>
+      </section>
+
+      {/* 5 · Después de la consulta: la app */}
+      <section className="seccion">
+        <div className="wrap grid-2" style={{ alignItems: "start" }}>
+          <div>
+            <p className="etiqueta">Después de la consulta</p>
+            <h2 className="titular">Entre visitas, no estás solo.</h2>
+            <p className="lead">La app lleva tu plan firmado y tu seguimiento. Si algo no está bien, tu médico lo ve.</p>
+          </div>
+          <div className="rejilla">
+            {DESPUES.map((x) => <div key={x.t} className="celda" style={{ minHeight: 0 }}><h3 style={{ fontSize: 22, fontWeight: 400, margin: 0 }}>{x.t}</h3><p className="muted" style={{ margin: 0 }}>{x.d}</p></div>)}
           </div>
         </div>
       </section>
 
-      {/* 5 · Servicios */}
+      {/* 6 · Membresías: primero se educa */}
       <section className="seccion">
         <div className="wrap">
           <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-end", marginBottom: 32 }}>
-            <div><p className="etiqueta">En la sede</p><h2 className="titular" style={{ margin: 0 }}>Recuperación, con criterio médico.</h2></div>
-            <Link className="btn btn-claro" href="/recuperacion">Ver todo</Link>
+            <div><p className="etiqueta">Membresías</p><h2 className="titular" style={{ margin: 0 }}>No necesitas membresía para empezar.</h2></div>
+            <Link className="btn btn-claro" href="/membresias">Comparar niveles</Link>
           </div>
-          <Servicios pilar={["recuperacion", "estetica"]} />
-        </div>
-      </section>
-
-      {/* 6 · Membresías */}
-      <section className="seccion">
-        <div className="wrap">
-          <p className="etiqueta">Membresías</p>
-          <h2 className="titular">Una entrada médica. Dos formas de quedarte.</h2>
-          <p className="lead" style={{ marginBottom: 32 }}>Precios en definición. Agenda tu valoración y te contamos primero.</p>
-          <TarjetasPlanes />
+          <Pasos pasos={FORMAS} acento />
         </div>
       </section>
 
@@ -94,13 +117,29 @@ export default function Inicio() {
             <p className="etiqueta">La sede · Medellín</p>
             <h2 className="titular">Concreto, acero y luz.<br />Nada que parezca un hospital.</h2>
             <p className="lead">Abre {FECHAS.sede}. Mientras tanto, la consulta y el seguimiento empiezan por telemedicina en {FECHAS.telemedicina}.</p>
-            <Link className="btn btn-claro" href="/la-sede">Conocer la sede</Link>
+            <div className="row">
+              <Link className="btn btn-claro" href="/la-sede">Conocer la sede</Link>
+              <Link className="btn btn-claro" href="/entrar?modo=registro">Lista de espera</Link>
+            </div>
           </div>
           <div style={{ justifySelf: "end" }}><Estrella size={220} color="var(--tas-red)" /></div>
         </div>
       </section>
 
-      {/* 8 · Preguntas */}
+      {/* 8 · Respaldo y dirección médica */}
+      <section className="seccion seccion-clara">
+        <div className="wrap">
+          <div className="grid-2" style={{ alignItems: "end", marginBottom: 32 }}>
+            <div><p className="etiqueta">En qué nos apoyamos</p><h2 className="titular" style={{ margin: 0 }}>Rigor, no promesas.</h2></div>
+            <p className="lead" style={{ margin: 0 }}>Dirección médica: <strong style={{ color: "var(--tas-black)", fontWeight: 500 }}>{DIRECCION_MEDICA.nombre}</strong>, {DIRECCION_MEDICA.rol.toLowerCase()}.</p>
+          </div>
+          <div className="rejilla rejilla-4">
+            {RESPALDO.map((x) => <div key={x.t} className="celda"><h3 style={{ fontSize: 22, fontWeight: 500, margin: 0 }}>{x.t}</h3><p className="muted" style={{ margin: 0 }}>{x.d}</p></div>)}
+          </div>
+        </div>
+      </section>
+
+      {/* 9 · Preguntas */}
       <section className="seccion">
         <div className="wrap grid-2" style={{ alignItems: "start" }}>
           <div><p className="etiqueta">Preguntas</p><h2 className="titular">Lo que suelen preguntarnos.</h2></div>

@@ -3,11 +3,18 @@ import { Estrella } from "@/components/Estrella";
 import { NAV } from "./Header";
 import { FECHAS } from "@/lib/sitio";
 
+const EMPIEZA = [
+  { href: "/agenda", label: "Agenda" },
+  { href: "/membresias", label: "Membresías" },
+  { href: "/preguntas", label: "Preguntas" },
+  { href: "/entrar", label: "Entrar" },
+];
+
 export function SitioFooter() {
   return (
     <footer className="sitio-footer">
       <div className="wrap">
-        <div className="grid-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", alignItems: "start" }}>
+        <div className="grid-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", alignItems: "start" }}>
           <div className="stack" style={{ gap: 12 }}>
             <Estrella size={36} color="var(--tas-red)" />
             <p style={{ color: "var(--tas-white)", margin: 0 }}>The Age Society</p>
@@ -15,7 +22,11 @@ export function SitioFooter() {
           </div>
           <div>
             <p className="etiqueta">Explorar</p>
-            <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 8 }}>{NAV.map((n) => <li key={n.href}><Link href={n.href}>{n.label}</Link></li>)}</ul>
+            <ul className="lista-pie">{NAV.map((n) => <li key={n.href}><Link href={n.href}>{n.label}</Link></li>)}</ul>
+          </div>
+          <div>
+            <p className="etiqueta">Empieza</p>
+            <ul className="lista-pie">{EMPIEZA.map((n) => <li key={n.href}><Link href={n.href}>{n.label}</Link></li>)}</ul>
           </div>
           <div>
             <p className="etiqueta">Fechas</p>

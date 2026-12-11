@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { SitioHeader } from "@/components/sitio/Header";
+import { Anuncio, SitioHeader } from "@/components/sitio/Header";
 import { SitioFooter } from "@/components/sitio/Footer";
+import { ConciergeFlotante } from "@/components/sitio/Concierge";
 import { siteUrl, sitioIndexable } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +17,11 @@ export const metadata: Metadata = {
 export default function SitioLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="sitio">
+      <Anuncio />
       <SitioHeader />
       <main>{children}</main>
       <SitioFooter />
+      <ConciergeFlotante />
     </div>
   );
 }
