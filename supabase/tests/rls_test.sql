@@ -247,6 +247,124 @@ begin
   perform pg_temp.as_root();
 end $$;
 
+-- ── 0004 · Clínica: firma por acto ───────────────────────────────────────────────
+do $$
+declare
+  p1 uuid := '00000000-0000-4000-8000-0000000000a1';
+  d1 uuid := '00000000-0000-4000-8000-0000000000d1';
+  d2 uuid := '00000000-0000-4000-8000-0000000000d2';
+  s1 uuid := '00000000-0000-4000-8000-0000000000c1';
+  enc uuid; ord uuid; rd uuid; res uuid; rx uuid; n int; failed boolean; r record; avisos int;
+begin
+  perform pg_temp.as_user(d1);
+  insert into public.encounters (patient_id, physician_id, protocol_id, protocol_version, modality, content, signed_by, signed_at)
+  values (p1, d1, 'TAS-P01', '0.1', 'telemedicina', '{"motivo":"x"}', d2, now() - interval '1 year') returning id into enc;
+  select signed_by, signed_at into r from public.encounters where id = enc;
+  perform pg_temp.ok('borrador: la base anula signed_by/at que mande el cliente', r.signed_by is null and r.signed_at is null);
+  update public.encounters set content = '{"motivo":"y"}' where id = enc;
+  get diagnostics n = row_count;
+  perform pg_temp.ok('el borrador se edita', n = 1);
+  update public.encounters set status = 'firmado' where id = enc;
+  select signed_by, signed_rethus, signed_at into r from public.encounters where id = enc;
+  perform pg_temp.ok('al firmar, la base pone signed_by = médico, ReTHUS y fecha', r.signed_by = d1 and r.signed_rethus = 'RETHUS-SINT-001' and r.signed_at is not null);
+  failed := false;
+  begin update public.encounters set content = '{"motivo":"cambio"}' where id = enc; exception when others then failed := true; end;
+  perform pg_temp.ok('nota firmada: no se edita', failed);
+  failed := false;
+  begin delete from public.encounters where id = enc; get diagnostics n = row_count; if n = 0 then failed := true; end if; exception when others then failed := true; end;
+  perform pg_temp.ok('nota firmada: no se borra', failed);
+  insert into public.encounter_addenda (encounter_id, patient_id, physician_id, text) values (enc, p1, d1, 'Corrección: peso 82 kg');
+  select signed_by into r from public.encounter_addenda where encounter_id = enc;
+  perform pg_temp.ok('adenda firmada sobre nota firmada', r.signed_by = d1);
+
+  insert into public.lab_orders (patient_id, physician_id, encounter_id, panels, analytes, protocol_version) values (p1, d1, enc, '{A}', '{apob,hba1c}', '0.1') returning id into ord;
+  failed := false;
+  begin insert into public.lab_orders (patient_id, physician_id, panels, analytes, protocol_version) values (p1, d1, '{C}', '{tsh}', '0.1'); exception when others then failed := true; end;
+  perform pg_temp.ok('no se ordena el Panel C (sin definir)', failed);
+
+  insert into public.lab_readings (patient_id, physician_id, taken_on) values (p1, d1, current_date) returning id into rd;
+  insert into public.lab_results (patient_id, order_id, reading_id, analyte, value, unit, taken_on, lab_name) values (p1, ord, rd, 'hba1c', 5.4, '%', current_date, 'Lab Sintético') returning id into res;
+  failed := false;
+  begin update public.lab_readings set status = 'firmado', reading = 'corta' where id = rd; exception when others then failed := true; end;
+  perform pg_temp.ok('no se firma una lectura sin texto suficiente', failed);
+
+  insert into public.prescriptions (patient_id, physician_id, text, is_glp1, glp1_checklist) values (p1, d1, 'Texto de la fórmula escrito por el médico', true, '{"indicacion":[]}') returning id into rx;
+  failed := false;
+  begin update public.prescriptions set status = 'firmado' where id = rx; exception when others then failed := true; end;
+  perform pg_temp.ok('fórmula GLP-1 con checklist incompleto NO se firma', failed);
+  update public.prescriptions set glp1_checklist = '{"indicacion":["imc30"],"contraindicaciones":{"cmt_men2":"descartada","embarazo":"descartada","pancreatitis":"descartada","hipersensibilidad":"sin_evaluar"},"precauciones":{},"lineaBase":{"peso":true,"cintura":true,"composicion":true,"fuerza":true,"panel_b":true},"motivoSinLineaBase":""}' where id = rx;
+  failed := false;
+  begin update public.prescriptions set status = 'firmado' where id = rx; exception when others then failed := true; end;
+  perform pg_temp.ok('una contraindicación sin evaluar bloquea la firma GLP-1', failed);
+  perform pg_temp.as_root();
+
+  perform pg_temp.as_user(p1);
+  select count(*) into n from public.encounters where patient_id = p1;
+  perform pg_temp.ok('paciente NO lee notas clínicas', n = 0, n::text);
+  select count(*) into n from public.lab_orders where id = ord;
+  perform pg_temp.ok('paciente NO ve la orden en borrador', n = 0, n::text);
+  select count(*) into n from public.lab_results where id = res;
+  perform pg_temp.ok('paciente NO ve resultados sin lectura firmada', n = 0, n::text);
+  select count(*) into n from public.prescriptions where id = rx;
+  perform pg_temp.ok('paciente NO ve la fórmula en borrador', n = 0, n::text);
+  failed := false;
+  begin insert into public.encounters (patient_id, physician_id, protocol_id, protocol_version, modality, status) values (p1, d1, 'TAS-P01', '0.1', 'telemedicina', 'firmado'); exception when others then failed := true; end;
+  perform pg_temp.ok('paciente NO crea ni firma notas', failed);
+  perform pg_temp.as_root();
+
+  select count(*) into avisos from public.notifications_outbox where patient_id = p1;
+  perform pg_temp.as_user(d1);
+  update public.lab_orders set status = 'firmado' where id = ord;
+  update public.lab_readings set status = 'firmado', reading = 'Lectura médica: HbA1c en rango; repetir en un año.' where id = rd;
+  failed := false;
+  begin update public.lab_results set value = 9.9 where id = res; get diagnostics n = row_count; if n = 0 then failed := true; end if; exception when others then failed := true; end;
+  perform pg_temp.ok('resultado incluido en lectura firmada: inmutable', failed);
+  perform pg_temp.as_root();
+  select count(*) into n from public.notifications_outbox where patient_id = p1;
+  perform pg_temp.ok('firmar orden y lectura encola avisos sin PHI', n = avisos + 4, (n - avisos)::text);
+
+  perform pg_temp.as_user(p1);
+  select count(*) into n from public.lab_orders where id = ord;
+  perform pg_temp.ok('paciente ve la orden firmada', n = 1, n::text);
+  select count(*) into n from public.lab_results where id = res;
+  perform pg_temp.ok('paciente ve el resultado dentro de la lectura firmada', n = 1, n::text);
+  select count(*) into n from public.lab_readings where id = rd;
+  perform pg_temp.ok('paciente ve la lectura firmada', n = 1, n::text);
+  perform pg_temp.as_root();
+
+  perform pg_temp.as_user(d2);
+  select count(*) into n from public.encounters where patient_id = p1;
+  perform pg_temp.ok('médico ajeno NO lee la historia', n = 0, n::text);
+  failed := false;
+  begin insert into public.encounters (patient_id, physician_id, protocol_id, protocol_version, modality) values (p1, d2, 'TAS-P01', '0.1', 'telemedicina'); exception when others then failed := true; end;
+  perform pg_temp.ok('médico ajeno NO escribe en la historia', failed);
+  perform pg_temp.as_root();
+
+  perform pg_temp.as_user(s1);
+  select count(*) into n from public.encounters;
+  perform pg_temp.ok('staff NO lee la historia', n = 0, n::text);
+  failed := false;
+  begin insert into public.prescriptions (patient_id, physician_id, text, status) values (p1, d1, 'Fórmula falsa', 'firmado'); exception when others then failed := true; end;
+  perform pg_temp.ok('staff NO firma (ni a nombre de un médico)', failed);
+  perform pg_temp.as_root();
+end $$;
+
+do $$
+declare
+  p1 uuid := '00000000-0000-4000-8000-0000000000a1';
+  d1 uuid := '00000000-0000-4000-8000-0000000000d1';
+  rd uuid; failed boolean;
+begin
+  perform pg_temp.as_user(d1);
+  insert into public.lab_readings (patient_id, physician_id, taken_on, phenoage) values (p1, d1, current_date, '{"phenoAge":44.1}') returning id into rd;
+  failed := false;
+  begin update public.lab_readings set status = 'firmado', reading = 'Todo bien con los laboratorios de esta toma.' where id = rd; exception when others then failed := true; end;
+  perform pg_temp.ok('con PhenoAge, la lectura que no habla de la edad biológica NO se firma', failed);
+  update public.lab_readings set status = 'firmado', reading = 'Edad biológica 44,1 frente a 45 cronológica; se lee junto a la historia.' where id = rd;
+  perform pg_temp.ok('con PhenoAge y lectura que la explica, se firma', (select status from public.lab_readings where id = rd) = 'firmado');
+  perform pg_temp.as_root();
+end $$;
+
 -- @@SECCIONES@@ (cada etapa añade su bloque arriba de esta línea)
 
 -- ── Resultado ────────────────────────────────────────────────────────────────────
