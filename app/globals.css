@@ -1,0 +1,99 @@
+/*
+ * TOKENS DE MARCA — The Age Society (Nomádica, camino "The New Code").
+ * Fuente: docs/marca/README.md. Cuando llegue el manual de Nomádica, se cambia AQUÍ.
+ *
+ * Regla: el rojo (#FF1E00) es SOLO ACENTO — un CTA principal por pantalla, el indicador
+ * activo y la estrella. Nunca fondos grandes en la app clínica. Las alertas urgentes NO
+ * dependen solo del rojo: llevan icono + texto + posición (ver components/Alerta.tsx).
+ */
+:root {
+  --tas-red: #ff1e00;
+  --tas-black: #000000;
+  --tas-white: #ffffff;
+  --tas-lab-grey: #c8d1da;
+
+  /* Derivados neutros (no son colores de marca nuevos: mezclas de negro/blanco/Lab Grey). */
+  --tas-grey-100: #eef1f4;
+  --tas-grey-300: #c8d1da;
+  --tas-grey-600: #5b636b;
+  --tas-grey-800: #1d1f22;
+
+  /*
+   * 🔴 TIPOGRAFÍA: PENDIENTE DE NOMÁDICA (nombre y licencia). Sustituta libre: Outfit
+   * (SIL OFL), sans geométrica de trazo uniforme. UN SOLO TOKEN: cambiar solo esta línea
+   * (y el <link> de app/layout.tsx) cuando llegue la definitiva.
+   */
+  --tas-font-sans: "Outfit", "Helvetica Neue", Arial, sans-serif;
+  /* Etiquetas técnicas (estilo "THE NEW CODE — MOODBOARD"). Sustituta libre: Space Mono (OFL). */
+  --tas-font-mono: "Space Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --tas-radius: 2px;
+  --tas-gap: 16px;
+  --tas-focus: 0 0 0 2px var(--tas-black), 0 0 0 4px var(--tas-white);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--tas-font-sans);
+  color: var(--tas-black);
+  background: var(--tas-white);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.45;
+}
+a { color: inherit; }
+:focus-visible { outline: none; box-shadow: var(--tas-focus); }
+h1, h2, h3 { font-weight: 500; letter-spacing: -0.02em; margin: 0 0 0.4em; }
+
+.mono {
+  font-family: var(--tas-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+
+/* ── Botones ───────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: inherit; font-size: 14px; font-weight: 500;
+  padding: 10px 16px; border-radius: var(--tas-radius);
+  border: 1px solid var(--tas-black); background: transparent; color: inherit;
+  cursor: pointer; text-decoration: none;
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+/* El único botón rojo de la pantalla: la acción principal. */
+.btn-primary { background: var(--tas-red); border-color: var(--tas-red); color: var(--tas-white); }
+.btn-dark { background: var(--tas-black); color: var(--tas-white); }
+
+/* ── Formularios ───────────────────────────────────────────────────── */
+label { display: block; font-size: 13px; margin: 12px 0 4px; }
+input, select, textarea {
+  font: inherit; font-size: 14px; width: 100%;
+  padding: 8px 10px; border: 1px solid var(--tas-lab-grey);
+  border-radius: var(--tas-radius); background: var(--tas-white); color: var(--tas-black);
+}
+textarea { min-height: 80px; resize: vertical; }
+fieldset { border: 1px solid var(--tas-lab-grey); border-radius: var(--tas-radius); padding: 12px 16px; margin: 12px 0; }
+legend { font-size: 13px; font-weight: 500; padding: 0 4px; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 6px 0; }
+.check input { width: auto; margin-top: 3px; }
+
+/* ── Tablas densas (app del médico) ────────────────────────────────── */
+table.dense { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.dense th { text-align: left; font-weight: 500; border-bottom: 1px solid var(--tas-black); padding: 6px 8px; }
+table.dense td { border-bottom: 1px solid var(--tas-grey-100); padding: 6px 8px; vertical-align: top; }
+
+/* ── Alertas: icono + texto + posición, nunca solo color ───────────── */
+.alerta { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 2px solid var(--tas-black); border-radius: var(--tas-radius); margin: 8px 0; background: var(--tas-white); color: var(--tas-black); }
+.alerta-urgente { border-width: 3px; border-left-width: 10px; }
+.alerta-prioritario { border-style: dashed; }
+.alerta-info { border-color: var(--tas-lab-grey); }
+.alerta strong { display: block; }
+.alerta .icono { flex: none; width: 22px; height: 22px; }
+
+.chip { display: inline-block; font-family: var(--tas-font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 6px; border: 1px solid currentColor; border-radius: var(--tas-radius); }
+.muted { color: var(--tas-grey-600); }
+.stack > * + * { margin-top: var(--tas-gap); }
+.row { display: flex; gap: var(--tas-gap); flex-wrap: wrap; align-items: center; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--tas-gap); }
+.card { border: 1px solid var(--tas-lab-grey); border-radius: var(--tas-radius); padding: 16px; }

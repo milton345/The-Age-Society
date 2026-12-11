@@ -1,0 +1,27 @@
+{
+  "name": "the-age-society",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node -e \"require('fs').rmSync('.tests',{recursive:true,force:true})\" && tsc -p tsconfig.tests.json && node scripts/run_all.mjs",
+    "verify": "npm run typecheck && npm run test && npm run build",
+    "rls": "node --env-file=.env.local scripts/rls_probe.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.6.1",
+    "@supabase/supabase-js": "2.49.4",
+    "next": "15.5.29",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "@types/react": "19.1.2",
+    "@types/react-dom": "19.1.2",
+    "typescript": "5.6.3"
+  }
+}
