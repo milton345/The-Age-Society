@@ -26,7 +26,7 @@ for (const re of [/glp-?1/i, /semaglutid/i, /tirzepatid/i, /liraglutid/i, /ozemp
 }
 
 section("2. Lo que es indicación clínica se dice y no se reserva directo");
-for (const id of ["hiperbarica", "sueros", "thermage"]) {
+for (const id of ["hiperbarica", "sueros", "estetica"]) {
   const s = SERVICIOS.find((x) => x.id === id)!;
   check(`${id}: por valoración, categoría 'indicación' y lo dice el texto`, s.reserva === "por_valoracion" && s.categoria === "indicacion" && /valoraci[oó]n|indicaci[oó]n/i.test(s.resumen));
 }
@@ -40,12 +40,18 @@ section("3. Membresías: lo que requiere indicación nunca viene incluido");
 for (const f of FILAS_COMPARADOR.filter((x) => x.indicacion)) {
   check(`"${f.fila}": ningún nivel lo marca como incluido`, Object.values(f.v).every((v) => v !== true));
 }
-check("la fila de hiperbárica/sueros/Thermage está marcada como indicación", FILAS_COMPARADOR.some((f) => f.indicacion && /hiperb[aá]rica/i.test(f.fila) && /sueros/i.test(f.fila) && /thermage/i.test(f.fila)));
+check("la fila de hiperbárica/sueros/estética está marcada como indicación", FILAS_COMPARADOR.some((f) => f.indicacion && /hiperb[aá]rica/i.test(f.fila) && /sueros/i.test(f.fila) && /est[eé]tica/i.test(f.fila)));
 check("cada fila del comparador tiene valor para cada nivel", FILAS_COMPARADOR.every((f) => PLANES.every((p) => p.id in f.v)));
-check("ningún plan incluye un servicio de indicación en su lista", PLANES.every((p) => p.incluye.every((i) => !/hiperb[aá]rica|sueros|thermage/i.test(i) || /indicaci[oó]n/i.test(i))));
+check("ningún plan incluye un servicio de indicación en su lista", PLANES.every((p) => p.incluye.every((i) => !/hiperb[aá]rica|sueros|est[eé]tica|l[aá]ser/i.test(i) || /indicaci[oó]n/i.test(i))));
 check("sin 'ilimitado' en ninguna parte (la frecuencia la fija el plan firmado)", !/ilimitad/i.test(todo));
 check("la valoración es la puerta recomendada (primera de tres)", PUERTAS.length === 3 && PUERTAS[0].id === "valoracion");
 check("los niveles de sede son lista de espera hasta abrir", PLANES.filter((p) => p.id.startsWith("club")).every((p) => p.listaEspera === true));
+
+section("3b. Equipos: solo lo que la sede va a tener (arquitectos, 9 y 11-dic)");
+check("sin tina ni baño de hielo (solo crio eléctrica)", !/tina de hielo|ba[ñn]o de hielo|ice bath|inmersi[oó]n en (agua )?fr[ií]a/i.test(todo));
+check("Thermage salió de la oferta", !/thermage/i.test(todo));
+check("sin marcas de equipos en el sitio (nombres genéricos)", !/morpheus|candela|picosure|inmode|visbody|atlantis|blue ocean|cryobuilt/i.test(todo));
+check("sin equipos aún no decididos (láser M8, rodillo, botas de compresión)", !/\bM8\b|rodillo|botas|presoterapia/i.test(todo));
 
 section("4. Precios, duraciones y créditos: no se inventan");
 for (const p of PLANES) check(`plan ${p.id}: precio null (por definir) o entero positivo`, p.precio === null || (Number.isInteger(p.precio) && p.precio > 0));

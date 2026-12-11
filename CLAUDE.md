@@ -5,8 +5,8 @@
 ## Qué es
 The Age Society (TAS) es un **centro de longevidad premium** en Medellín, con **telemedicina desde febrero de 2027** y una sede física que abre entre **junio y agosto de 2027** (actualización de Milton, 11-dic; el Plan Centro del 06-nov decía febrero de 2028). Combina:
 - **consulta médica seria**, con telemedicina;
-- recuperación al estilo Remedy Place: contraste, crio, hiperbárica, sueros, luz roja y masaje;
-- una sola terapia estética, el Thermage FLX;
+- recuperación al estilo Remedy Place: crio eléctrica (**sin tina de hielo**), saunas infrarrojas, hiperbárica, sueros en salas privadas, luz roja y PEMF, y masaje; medición con escáner de composición corporal y VO2 máx (definido con los arquitectos, 9 y 11-dic);
+- estética médica en la beauty room: láser CO2 fraccionado, radiofrecuencia con microagujas (Morpheus8) y láser de picosegundos. **Thermage salió** (9-dic);
 - una **aplicación** que acompaña al miembro entre visitas: seguimiento y planes de entrenamiento y nutrición.
 
 Este repo es **la aplicación**: la app del médico y la app del paciente (miembro). **La app sale en febrero de 2027 con telemedicina**, antes que la sede: el MVP tiene que estar listo para eso.

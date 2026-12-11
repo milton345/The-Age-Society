@@ -19,11 +19,13 @@
   --tas-grey-800: #1d1f22;
 
   /*
-   * 🔴 TIPOGRAFÍA: PENDIENTE DE NOMÁDICA (nombre y licencia). Sustituta libre: Outfit
-   * (SIL OFL), sans geométrica de trazo uniforme. UN SOLO TOKEN: cambiar solo esta línea
-   * (y el <link> de app/layout.tsx) cuando llegue la definitiva.
+   * TIPOGRAFÍA: la del logotipo del concepto "Estrella radial" (Nomádica, 11-dic). Nomádica no
+   * dio el nombre; la sustituta libre más parecida es Instrument Sans (SIL OFL): grotesca con
+   * "g" de doble piso, "t" de corte inclinado y "y" recta, como el logotipo. 🔴 Confirmar con
+   * Nomádica. UN SOLO TOKEN: cambiar solo esta línea (y el <link> de app/layout.tsx).
+   * No tiene peso 300: los titulares "light" se ven en 400, igual que el logotipo.
    */
-  --tas-font-sans: "Outfit", "Helvetica Neue", Arial, sans-serif;
+  --tas-font-sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
   /* Etiquetas técnicas (estilo "THE NEW CODE — MOODBOARD"). Sustituta libre: Space Mono (OFL). */
   --tas-font-mono: "Space Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 

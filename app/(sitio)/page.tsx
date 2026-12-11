@@ -7,8 +7,8 @@ import { DESPUES, DIRECCION_MEDICA, FECHAS, FORMAS, PASOS, RESPALDO } from "@/li
 const MOSAICO = [
   { href: "/medicina", etiqueta: "Medicina · telemedicina y sede", titulo: "Consulta de valoración", texto: "Historia completa, examen, riesgo y un plan firmado por tu médico. Así empieza todo." },
   { href: "/medicina", etiqueta: "Medicina", titulo: "Laboratorios y edad biológica", texto: "Con la lectura de tu médico. Nunca un número suelto." },
-  { href: "/recuperacion", etiqueta: "Sede", titulo: "Recuperación", texto: "Contraste, crio, luz roja, masaje." },
-  { href: "/servicios#indicacion", etiqueta: "Por valoración", titulo: "Por indicación médica", texto: "Hiperbárica, sueros y Thermage FLX." },
+  { href: "/recuperacion", etiqueta: "Sede", titulo: "Recuperación", texto: "Crio, sauna infrarroja, luz roja y masaje." },
+  { href: "/servicios#indicacion", etiqueta: "Por valoración", titulo: "Por indicación médica", texto: "Hiperbárica, sueros y estética médica." },
   { href: "/medicina#app", etiqueta: "Entre visitas", titulo: "La app", texto: "Plan, check-in semanal y señales de alarma." },
 ];
 
@@ -31,7 +31,7 @@ export default function Inicio() {
             <label>
               <span>Modalidad</span>
               <select name="modalidad" defaultValue="telemedicina">
-                <option value="telemedicina">Telemedicina · desde {FECHAS.telemedicina}</option>
+                <option value="telemedicina">Telemedicina · desde feb. 2027</option>
                 <option value="sede">Sede Medellín · lista de espera</option>
               </select>
             </label>

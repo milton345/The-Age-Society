@@ -15,7 +15,7 @@ El 11-dic-2026 una sesión auxiliar revisó 7 páginas del sitio con un navegado
 | Un solo CTA de entrada repetido en todo el sitio | **Agenda tu valoración** → `/agenda`. En su caso la entrada es un pase de día; aquí es la consulta médica. |
 | Barra de reserva pegada al hero, estilo hotel | Modalidad (telemedicina / sede, lista de espera) · qué buscas (valoración / control / recuperación) → `/agenda`. **No pide motivo de consulta**: sería dato de salud antes del consentimiento. |
 | Mosaico de servicios en la home (una pieza grande y cuatro chicas) | Valoración en grande; laboratorios, recuperación, "por indicación médica" y la app. Luz roja abstracta en lugar de fotos, hasta tener las de Nomádica. |
-| Carta con dónde, duración, precio "desde" y botón, más "por consulta" en lo médico | `/servicios`: cada fila dice cómo se reserva. Lo que requiere indicación (hiperbárica, sueros, Thermage) dice **Por valoración** y lleva a la valoración, nunca a un pago. Duración y precio salen solos cuando dejen de ser `null`. |
+| Carta con dónde, duración, precio "desde" y botón, más "por consulta" en lo médico | `/servicios`: cada fila dice cómo se reserva. Lo que requiere indicación (hiperbárica, sueros, estética médica) dice **Por valoración** y lleva a la valoración, nunca a un pago. Duración y precio salen solos cuando dejen de ser `null`. |
 | Tres puertas en la reserva: recomendado / sé lo que quiero / no estoy seguro | `/agenda`: valoración (recomendada), carta, y hablar con el concierge. Muestra el paso a paso real de la app (cuenta → consentimientos → preconsulta → hora y pago). |
 | "No necesitas membresía para empezar" | Titular de `/membresias` y FAQ. La valoración se paga sola. |
 | Niveles que se diferencian por créditos mensuales y tarifa en lo médico, con un comparador de filas fijas | Valoración · Medicina · Club · Club Plus. Lo que requiere indicación **nunca** viene incluido: solo tarifa de miembro y solo con indicación. Contraste y crio: "dentro de tu plan" (lo fija el plan firmado, no la membresía). |
@@ -44,10 +44,16 @@ El 11-dic-2026 una sesión auxiliar revisó 7 páginas del sitio con un navegado
 
 ## Requiere validación externa
 
-- **Publicidad de servicios de salud** (normas colombianas de publicidad en salud; Thermage FLX es un dispositivo médico y su publicidad toca INVIMA): concepto legal antes de poner `NEXT_PUBLIC_SITE_INDEXABLE=true`.
+- **Publicidad de servicios de salud** (normas colombianas de publicidad en salud; los equipos de estética médica son dispositivos médicos y su publicidad toca INVIMA): concepto legal antes de poner `NEXT_PUBLIC_SITE_INDEXABLE=true`.
 - **Concierge por WhatsApp** (Ley 1581/2012): aunque el sitio advierte no compartir datos de salud, alguien puede escribirlos. Hace falta un protocolo para el equipo y un aviso de privacidad del canal.
 - **Habilitación REPS de telemedicina** antes de abrir la agenda real.
 
 ## Reglas que el test hace cumplir
 
 `scripts/test_sitio.ts` falla si: aparece un medicamento o principio activo; algo de "indicación" se agenda directo o un nivel lo marca como incluido; aparece "ilimitado"; un precio, duración o crédito no es `null` o un entero positivo; hay promesas (kilos, plazos, "garantizado", "cura", "rejuvenece") o testimonios; se nombra a Remedy Place o se usan sus nombres de producto; hay imágenes externas; el concierge lleva datos de salud o aparece sin número; o un enlace interno lleva a una página que no existe.
+
+## Ronda 1 de cambios (11-dic)
+- Logo oficial (estrella radial, apilado) y tipografía Instrument Sans. Ver `docs/marca/README.md`.
+- Equipos según la sesión con los arquitectos (9-dic) y el 11-dic: **crio eléctrica sin tina de hielo**, saunas infrarrojas, luz roja y PEMF, masaje, medición (composición corporal y VO2 máx), hiperbárica, sueros en salas privadas, estética médica (CO2 fraccionado, radiofrecuencia con microagujas, picosegundos). **Thermage salió.** En el sitio van nombres genéricos, sin marcas.
+- No se publica lo pendiente de decidir: láser M8, rodillo, botas de compresión ni péptidos.
+- La-sede suma "Movimiento" y "Club social".

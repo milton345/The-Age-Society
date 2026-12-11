@@ -19,7 +19,7 @@ export default function Recuperacion() {
       <section className="seccion seccion-clara">
         <div className="wrap grid-2" style={{ alignItems: "start" }}>
           <div><p className="etiqueta">Seguridad</p><h2 className="titular">Lo que no es para todos, no se ofrece a todos.</h2></div>
-          <p className="lead">La cámara hiperbárica, los sueros y Thermage FLX solo se hacen con indicación de tu médico. Si falta un dato importante, como tu presión arterial, esperamos a tenerlo.</p>
+          <p className="lead">La cámara hiperbárica, los sueros y la estética médica solo se hacen con indicación de tu médico. Si falta un dato importante, como tu presión arterial, esperamos a tenerlo.</p>
         </div>
       </section>
       <BandaCTA />

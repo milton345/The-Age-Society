@@ -8,7 +8,12 @@
  *    fijas y el concierge (ver docs/sitio_publico.md).
  *  - No se mencionan medicamentos (ni GLP-1 ni marcas): la publicidad de medicamentos es zona
  *    INVIMA (*requiere validación externa*). El sitio habla de consulta médica, no de fármacos.
- *  - Lo que es INDICACIÓN CLÍNICA (hiperbárica, sueros, Thermage) no se reserva directo:
+ *  - EQUIPOS: los definidos con los arquitectos el 9-dic y el 11-dic (crio eléctrica, SIN tina de
+ *    hielo; saunas infrarrojas; hiperbárica; sueros en salas privadas; luz roja y PEMF; Visbody y
+ *    VO2 máx; estética médica con láser CO2, radiofrecuencia con microagujas y picosegundos).
+ *    Thermage salió. Lo que sigue entre corchetes en esa sesión (láser M8, rodillo, botas,
+ *    péptidos) NO se publica hasta que se decida. En el sitio van nombres genéricos, no marcas.
+ *  - Lo que es INDICACIÓN CLÍNICA (hiperbárica, sueros, estética médica) no se reserva directo:
  *    "por valoración" (TAS-P01 §1: perfil indicación / bienestar / no apto). Nunca aparece
  *    como incluido ni libre en una membresía.
  *  - Nunca se prometen kilos, plazos ni resultados. No hay testimonios.
@@ -56,14 +61,15 @@ export const SERVICIOS: Servicio[] = [
   { id: "valoracion", categoria: "medicina", nombre: "Consulta de valoración", resumen: "Historia completa, examen, estratificación de riesgo y un plan firmado por tu médico.", modalidad: "telemedicina_y_sede", reserva: "agendar", duracionMin: null, precioDesde: null },
   { id: "laboratorios", categoria: "medicina", nombre: "Laboratorios por objetivo", resumen: "Se piden los exámenes cuyo resultado cambia lo que vamos a hacer. Cada resultado llega con la lectura de tu médico.", modalidad: "telemedicina_y_sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
   { id: "edad_biologica", categoria: "medicina", nombre: "Edad biológica", resumen: "Una estimación con una fórmula publicada sobre tus laboratorios, siempre acompañada de la lectura médica. No es un diagnóstico.", modalidad: "telemedicina_y_sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
+  { id: "medicion", categoria: "medicina", nombre: "Medición funcional", resumen: "Composición corporal con escáner 3D y VO2 máx con análisis de gases, en la sede.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
   { id: "controles", categoria: "medicina", nombre: "Controles y seguimiento", resumen: "Consultas de control con la frecuencia que fije tu plan, por telemedicina o en la sede.", modalidad: "telemedicina_y_sede", reserva: "agendar", duracionMin: null, precioDesde: null },
-  { id: "contraste", categoria: "recuperacion", nombre: "Terapia de contraste", resumen: "Calor y frío en secuencia.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
-  { id: "crio", categoria: "recuperacion", nombre: "Crioterapia", resumen: "Exposición breve y controlada al frío.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
-  { id: "luz_roja", categoria: "recuperacion", nombre: "Luz roja", resumen: "Sesiones de luz roja e infrarroja cercana.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
-  { id: "masaje", categoria: "recuperacion", nombre: "Masaje y compresión", resumen: "Masaje terapéutico y compresión.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
+  { id: "crio", categoria: "recuperacion", nombre: "Crioterapia", resumen: "Cabina de frío eléctrica: exposición breve y controlada.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
+  { id: "sauna", categoria: "recuperacion", nombre: "Sauna infrarroja", resumen: "Saunas infrarrojas privadas, para una o dos personas.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
+  { id: "luz_roja", categoria: "recuperacion", nombre: "Luz roja y PEMF", resumen: "Sala de vitalidad: panel de luz roja de cuerpo entero y camilla con PEMF.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
+  { id: "masaje", categoria: "recuperacion", nombre: "Masaje", resumen: "Masaje terapéutico.", modalidad: "sede", reserva: "lista_espera", duracionMin: null, precioDesde: null },
   { id: "hiperbarica", categoria: "indicacion", nombre: "Cámara hiperbárica", resumen: "Solo con indicación de tu médico después de la valoración.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
-  { id: "sueros", categoria: "indicacion", nombre: "Sueros", resumen: "Solo con indicación y valoración previa de tu médico.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
-  { id: "thermage", categoria: "indicacion", nombre: "Thermage FLX", resumen: "Nuestra única terapia estética. Requiere valoración médica previa.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
+  { id: "sueros", categoria: "indicacion", nombre: "Sueros", resumen: "Solo con indicación y valoración previa de tu médico. En salas privadas.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
+  { id: "estetica", categoria: "indicacion", nombre: "Estética médica", resumen: "Láser CO2 fraccionado, radiofrecuencia con microagujas y láser de picosegundos. Requiere valoración médica previa.", modalidad: "sede", reserva: "por_valoracion", duracionMin: null, precioDesde: null },
   { id: "app", categoria: "app", nombre: "La app", resumen: "Tu plan firmado, tu check-in semanal, tus resultados con la lectura del médico y un canal de alerta que alguien atiende.", modalidad: "telemedicina_y_sede", reserva: "incluido", duracionMin: null, precioDesde: null },
 ];
 
@@ -192,9 +198,9 @@ export const PLANES: Plan[] = [
     listaEspera: true,
     incluye: [
       "Todo lo de Medicina",
-      "Contraste y crio en la sede, dentro de tu plan",
+      "Sauna infrarroja y crio en la sede, dentro de tu plan",
       "Créditos mensuales de luz roja y masaje",
-      "Medición funcional presencial: composición corporal y fuerza",
+      "Medición funcional en la sede: composición corporal y VO2 máx",
     ],
   },
   {
@@ -221,10 +227,10 @@ export const FILAS_COMPARADOR: { fila: string; indicacion?: boolean; v: Record<P
   { fila: "Lectura médica de tus laboratorios", v: { valoracion: true, medicina: true, club: true, club_plus: true } },
   { fila: "Controles médicos por telemedicina", v: { valoracion: false, medicina: "Según tu plan", club: "Según tu plan", club_plus: "Según tu plan" } },
   { fila: "Check-in semanal y señales de alarma", v: { valoracion: false, medicina: true, club: true, club_plus: true } },
-  { fila: "Contraste y crio en la sede", v: { valoracion: false, medicina: false, club: "Dentro de tu plan", club_plus: "Dentro de tu plan" } },
+  { fila: "Sauna infrarroja y crio en la sede", v: { valoracion: false, medicina: false, club: "Dentro de tu plan", club_plus: "Dentro de tu plan" } },
   { fila: "Créditos mensuales de luz roja y masaje", v: { valoracion: false, medicina: false, club: null, club_plus: null } },
   { fila: "Medición funcional presencial", v: { valoracion: false, medicina: false, club: true, club_plus: true } },
-  { fila: "Hiperbárica, sueros y Thermage FLX", indicacion: true, v: { valoracion: false, medicina: false, club: "Solo con indicación", club_plus: "Solo con indicación" } },
+  { fila: "Hiperbárica, sueros y estética médica", indicacion: true, v: { valoracion: false, medicina: false, club: "Solo con indicación", club_plus: "Solo con indicación" } },
   { fila: "Tarifa de miembro en lo que requiere indicación", indicacion: true, v: { valoracion: false, medicina: false, club: null, club_plus: null } },
   { fila: "Permanencia mínima", v: { valoracion: false, medicina: null, club: null, club_plus: null } },
 ];
@@ -259,9 +265,9 @@ export const DIRECCION_MEDICA = { nombre: "Dr. Milton Lara", rol: "Director méd
 /** Primera visita a la sede: el orden y lo que incluye lo define el plan firmado. */
 export const PRIMERA_VISITA = [
   { n: "01", titulo: "Recibimiento", texto: "Revisamos contigo tu plan y lo que tu médico indicó." },
-  { n: "02", titulo: "Contraste", texto: "Calor y frío en secuencia." },
-  { n: "03", titulo: "Luz roja", texto: "Luz roja e infrarroja cercana." },
-  { n: "04", titulo: "Masaje y compresión", texto: "Para cerrar." },
+  { n: "02", titulo: "Sauna infrarroja", texto: "Calor, en una sauna privada." },
+  { n: "03", titulo: "Crioterapia", texto: "Frío breve y controlado, en cabina." },
+  { n: "04", titulo: "Luz roja", texto: "Para cerrar, en la sala de vitalidad." },
 ];
 
 export const PREGUNTAS: { p: string; r: string }[] = [

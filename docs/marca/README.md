@@ -28,3 +28,9 @@
 1. Archivos fuente del logo (SVG) y **nombre y licencia de la tipografía**.
 2. Manual: tipografía secundaria y de texto, retícula, iconografía, fotografía.
 3. Las piezas de UI que están diseñando (cuántas pantallas, en qué formato: Figma o PDF).
+
+## Logo y tipografía (11-dic-2026)
+- **Logo elegido: concepto 1, "Estrella radial"** (`Logos_TheAgeSociety_Nomadica.pdf`, p. 1–2). La versión principal es la **apilada** (estrella de molinete + "The Age / Society"); la de una línea queda como alternativa.
+- El PDF de Nomádica es una imagen rasterizada (sin vectores). Los trazados de `lib/marca.ts` y `public/marca/*.svg` se calcaron con potrace a 11384 px. 🔴 **Pedir a Nomádica el SVG/AI fuente** y reemplazar los trazados (los componentes no cambian).
+- Favicon: la estrella en Signal Red (`app/icon.svg`).
+- **Tipografía:** "la misma del logo". Nomádica no dio el nombre. La sustituta libre más parecida es **Instrument Sans** (OFL), y está en el único token `--tas-font-sans`. 🔴 Confirmar con Nomádica el nombre real y su licencia web.

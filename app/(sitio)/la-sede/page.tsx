@@ -19,8 +19,10 @@ export default function LaSede() {
       <section className="seccion">
         <div className="wrap rejilla rejilla-3">
           {[
-            ["Consultorios", "Para la valoración presencial, el examen físico y la medición funcional."],
-            ["Recuperación", "Contraste, crio, luz roja y masaje. Hiperbárica con indicación médica."],
+            ["Consultorios", "Para la valoración presencial y el examen físico."],
+            ["Movimiento", "Medición funcional: composición corporal con escáner 3D y VO2 máx."],
+            ["Recuperación", "Crio, saunas infrarrojas, luz roja y masaje. Hiperbárica y sueros, con indicación médica."],
+            ["Club social", "Un lugar para quedarse antes o después de tu sesión."],
             ["Mientras tanto", `Telemedicina desde ${FECHAS.telemedicina}: empiezas antes de que abramos.`],
           ].map(([t, d]) => <div key={t} className="celda"><h3 style={{ fontSize: 26, fontWeight: 400, margin: 0 }}>{t}</h3><p className="muted" style={{ margin: 0 }}>{d}</p></div>)}
         </div>
