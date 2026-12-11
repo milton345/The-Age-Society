@@ -117,6 +117,136 @@ begin
   perform pg_temp.as_root();
 end $$;
 
+-- ── 0002 · Agenda, pagos, documentos, avisos ─────────────────────────────────────
+-- Se quita la asignación previa de p1: reservar debe agregarlo al equipo de d1.
+delete from public.care_team where patient_id = '00000000-0000-4000-8000-0000000000a1';
+do $$
+declare
+  p1 uuid := '00000000-0000-4000-8000-0000000000a1';
+  p2 uuid := '00000000-0000-4000-8000-0000000000a2';
+  d1 uuid := '00000000-0000-4000-8000-0000000000d1';
+  d2 uuid := '00000000-0000-4000-8000-0000000000d2';
+  s1 uuid := '00000000-0000-4000-8000-0000000000c1';
+  slot uuid; appt uuid; n int; failed boolean; ref text; amt int;
+begin
+  perform pg_temp.as_user(d1);
+  insert into public.physician_slots (physician_id, starts_at, ends_at, modality)
+  values (d1, now() + interval '2 days', now() + interval '2 days 40 minutes', 'telemedicina') returning id into slot;
+  perform pg_temp.as_root();
+  perform pg_temp.ok('médico publica su disponibilidad', slot is not null);
+
+  perform pg_temp.as_user(p1);
+  failed := false;
+  begin perform public.book_slot(slot, 'inicial'); exception when others then failed := true; end;
+  perform pg_temp.ok('sin consentimientos NO se reserva', failed);
+  failed := false;
+  begin
+    insert into public.intakes (patient_id, flow_version, answers) values (p1, 'v', '{}');
+  exception when others then failed := true; end;
+  perform pg_temp.ok('sin consentimientos NO se guarda preconsulta (dato clínico)', failed);
+  insert into public.consents (patient_id, kind, version, sha256)
+    select p1, kind, version, sha256 from public.consent_documents where active;
+  failed := false;
+  begin perform public.book_slot(slot, 'inicial'); exception when others then failed := true; end;
+  perform pg_temp.ok('consulta inicial sin preconsulta NO se reserva', failed);
+  insert into public.intakes (patient_id, flow_version, answers) values (p1, 'v', '{"tas_motivo":{"metas":"x"}}');
+  appt := public.book_slot(slot, 'inicial');
+  perform pg_temp.ok('con consentimientos + preconsulta se reserva', appt is not null);
+  select price_cents into n from public.appointments where id = appt;
+  perform pg_temp.ok('el precio sale de la base, no del cliente', n = (select price_cents from public.service_prices where kind = 'inicial'));
+  update public.appointments set status = 'confirmada' where id = appt;
+  get diagnostics n = row_count;
+  perform pg_temp.ok('paciente NO confirma su cita a mano', n = 0, n::text);
+  select reference, amount_cents into ref, amt from public.start_payment(appt);
+  perform pg_temp.ok('start_payment usa el monto de la cita', amt = (select price_cents from public.service_prices where kind = 'inicial') and ref like 'TAS-%');
+  update public.payments set status = 'approved' where reference = ref;
+  get diagnostics n = row_count;
+  perform pg_temp.ok('paciente NO aprueba su pago', n = 0, n::text);
+  insert into storage.objects (bucket_id, name, owner) values ('documentos', p1::text || '/lab1.pdf', p1);
+  insert into public.documents (patient_id, storage_path, filename) values (p1, p1::text || '/lab1.pdf', 'lab1.pdf');
+  failed := false;
+  begin insert into storage.objects (bucket_id, name, owner) values ('documentos', p2::text || '/x.pdf', p1);
+  exception when others then failed := true; end;
+  perform pg_temp.ok('paciente NO sube archivos a la carpeta de otro', failed);
+  failed := false;
+  begin insert into public.notifications_outbox (patient_id, channel, body, link_path) values (p1, 'email', 'Tienes una actualización en The Age Society.', '/m');
+  exception when others then failed := true; end;
+  perform pg_temp.ok('paciente NO escribe en la cola de avisos', failed);
+  failed := false;
+  begin perform public.enqueue_update_notice(p1, '/m'); exception when others then failed := true; end;
+  perform pg_temp.ok('enqueue_update_notice no es invocable por usuarios', failed);
+  perform pg_temp.as_root();
+
+  failed := false;
+  begin insert into public.notifications_outbox (patient_id, channel, body, link_path) values (p1, 'email', 'Tu HbA1c salió alta', '/m');
+  exception when others then failed := true; end;
+  perform pg_temp.ok('la base rechaza avisos con PHI (incluso con service role)', failed);
+  failed := false;
+  begin insert into public.notifications_outbox (patient_id, channel, body, link_path) values (p1, 'email', 'Tienes una actualización en The Age Society.', '/m/resultados/123');
+  exception when others then failed := true; end;
+  perform pg_temp.ok('la base rechaza enlaces con ids', failed);
+
+  perform pg_temp.as_user(p2);
+  select count(*) into n from public.appointments where patient_id = p1;
+  perform pg_temp.ok('otro paciente NO ve la cita', n = 0, n::text);
+  select count(*) into n from public.payments where patient_id = p1;
+  perform pg_temp.ok('otro paciente NO ve el pago', n = 0, n::text);
+  select count(*) into n from public.intakes where patient_id = p1;
+  perform pg_temp.ok('otro paciente NO ve la preconsulta', n = 0, n::text);
+  select count(*) into n from public.consents where patient_id = p1;
+  perform pg_temp.ok('otro paciente NO ve los consentimientos', n = 0, n::text);
+  select count(*) into n from storage.objects where bucket_id = 'documentos' and name like p1::text || '/%';
+  perform pg_temp.ok('otro paciente NO ve los PDF', n = 0, n::text);
+  failed := false;
+  begin perform public.start_payment(appt); exception when others then failed := true; end;
+  perform pg_temp.ok('otro paciente NO paga una cita ajena', failed);
+  perform pg_temp.as_root();
+
+  perform pg_temp.as_user(d1);
+  select count(*) into n from public.intakes where patient_id = p1;
+  perform pg_temp.ok('al reservar, el médico queda en el equipo y ve la preconsulta', n = 1, n::text);
+  select count(*) into n from storage.objects where bucket_id = 'documentos' and name like p1::text || '/%';
+  perform pg_temp.ok('médico tratante ve los PDF del paciente', n = 1, n::text);
+  perform pg_temp.as_root();
+
+  perform pg_temp.as_user(d2);
+  select count(*) into n from public.intakes where patient_id = p1;
+  perform pg_temp.ok('médico ajeno NO ve la preconsulta', n = 0, n::text);
+  select count(*) into n from public.appointments where id = appt;
+  perform pg_temp.ok('médico ajeno NO ve la cita', n = 0, n::text);
+  select count(*) into n from storage.objects where bucket_id = 'documentos' and name like p1::text || '/%';
+  perform pg_temp.ok('médico ajeno NO ve los PDF', n = 0, n::text);
+  perform pg_temp.as_root();
+
+  perform pg_temp.as_user(s1);
+  select count(*) into n from public.appointments where id = appt;
+  perform pg_temp.ok('staff ve la agenda', n = 1, n::text);
+  select count(*) into n from public.intakes where patient_id = p1;
+  perform pg_temp.ok('staff NO lee la preconsulta (dato clínico)', n = 0, n::text);
+  perform pg_temp.as_root();
+end $$;
+
+-- ── 0003 · Funciones endurecidas ─────────────────────────────────────────────────
+do $$
+declare
+  p1 uuid := '00000000-0000-4000-8000-0000000000a1';
+  p2 uuid := '00000000-0000-4000-8000-0000000000a2';
+  ok boolean; failed boolean;
+begin
+  perform pg_temp.as_user(p2);
+  ok := public.has_current_consents(p1);
+  perform pg_temp.ok('un paciente no averigua los consentimientos de otro', ok = false);
+  perform pg_temp.as_root();
+  perform pg_temp.as_anon();
+  failed := false;
+  begin perform public.is_admin(); exception when others then failed := true; end;
+  perform pg_temp.ok('anónimo no ejecuta funciones SECURITY DEFINER', failed);
+  failed := false;
+  begin perform public.book_slot(gen_random_uuid(), 'inicial'); exception when others then failed := true; end;
+  perform pg_temp.ok('anónimo no reserva', failed);
+  perform pg_temp.as_root();
+end $$;
+
 -- @@SECCIONES@@ (cada etapa añade su bloque arriba de esta línea)
 
 -- ── Resultado ────────────────────────────────────────────────────────────────────
