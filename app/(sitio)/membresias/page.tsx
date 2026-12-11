@@ -10,7 +10,7 @@ export default function Membresias() {
   const concierge = enlaceConcierge();
   return (
     <>
-      <Cabecera etiqueta="Membresías" titulo="No necesitas membresía para empezar." texto="Empiezas con la consulta de longevidad. Si quieres seguimiento continuo, eliges cómo quedarte: por telemedicina, o con la sede cuando abra." />
+      <Cabecera etiqueta="Membresías" foto="trio" titulo="No necesitas membresía para empezar." texto="Empiezas con la consulta de longevidad. Si quieres seguimiento continuo, eliges cómo quedarte: por telemedicina, o con la sede cuando abra." />
 
       {/* 1 · Tres formas de estar */}
       <section style={{ paddingBottom: 96 }}><div className="wrap"><Pasos pasos={FORMAS} acento /></div></section>

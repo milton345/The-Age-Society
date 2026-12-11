@@ -17,9 +17,9 @@ const ESPACIOS = [
 export default function LaSede() {
   return (
     <>
-      <Cabecera etiqueta="La sede · Medellín" titulo="La sede." texto={`Abre por fases ${FECHAS.sede}: primero el club de bienestar; después, los servicios médicos presenciales. Concreto, acero inoxidable y luz, lejos de la estética de clínica y de spa.`} />
+      <Cabecera etiqueta="La sede · Medellín" foto="perfil" pie="Fotografía · imagen de referencia, no es la sede" titulo="La sede." texto={`Abre por fases ${FECHAS.sede}: primero el club de bienestar; después, los servicios médicos presenciales. Concreto, acero inoxidable y luz, lejos de la estética de clínica y de spa.`} />
       <section className="banda-foto">
-        <Foto id="circulo" fondo sizes="100vw" />
+        <Foto id="tela" fondo sizes="100vw" />
         <div className="wrap">
           <Folio izq="Por fases" der="Fotografía de la sede: próximamente" />
           <div className="rejilla rejilla-3" style={{ maxWidth: 880 }}>

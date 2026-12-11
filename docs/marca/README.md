@@ -39,4 +39,4 @@
 - El sitio sigue la **Presentación 02** y el moodboard aprobado. Los detalles están en `docs/sitio_publico.md`, sección "Ronda 1b".
 - En el **sitio**, el rojo puede ser fondo de un bloque, como lo usa Nomádica. En la **app clínica** sigue siendo solo acento.
 - El texto pequeño sobre rojo va en negro, porque el blanco sobre #FF1E00 no pasa AA. El texto blanco sobre rojo solo se usa en titulares grandes.
-- **Fotografía:** la dirección es rostro con luz roja, en penumbra y editorial. Mientras no haya sesión propia, se usa stock con licencia Unsplash. 🔴 **Pedir a Nomádica (sesión 15-dic) la dirección de la sesión de fotos** y reemplazar `public/fotos`.
+- **Fotografía:** son las de las modelos de las presentaciones de Nomádica (rostros con luz roja, retícula de cruces, tela roja). Milton afirma que Nomádica autorizó su uso y las publica como prueba. 🔴 **Pedir a Nomádica (sesión 15-dic) la autorización escrita y los archivos en alta resolución.** Hoy salen de los PDF y miden hasta 1680 px.

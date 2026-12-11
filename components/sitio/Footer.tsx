@@ -40,7 +40,7 @@ export function SitioFooter() {
           </div>
         </div>
         <div className="logo-grande" aria-hidden="true"><Logo variante="horizontal" color="currentColor" size={80} /></div>
-        <p className="marquesina" style={{ marginTop: 32 }}><span>© {new Date().getFullYear()} The Age Society</span><span>theagesociety.com</span><span>Operado por SALUTEC S.A.S.</span><span>Textos en revisión jurídica</span><span>Fotografías de referencia: Unsplash</span></p>
+        <p className="marquesina" style={{ marginTop: 32 }}><span>© {new Date().getFullYear()} The Age Society</span><span>theagesociety.com</span><span>Operado por SALUTEC S.A.S.</span><span>Textos en revisión jurídica</span><span>Fotografía: Nomádica</span></p>
       </div>
     </footer>
   );

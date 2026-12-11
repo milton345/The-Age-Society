@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Medicina" };
 export default function Medicina() {
   return (
     <>
-      <Cabecera etiqueta="Medicina" foto="perfil" titulo="Primero, una consulta de verdad." texto="Tu primera consulta de longevidad la hace el Dr. Milton Lara, director médico, por telemedicina. Historia completa, examen y riesgo; en la misma consulta se piden tus exámenes. Con sus resultados, tu plan firmado." />
+      <Cabecera etiqueta="Medicina" foto="precision" titulo="Primero, una consulta de verdad." texto="Tu primera consulta de longevidad la hace el Dr. Milton Lara, director médico, por telemedicina. Historia completa, examen y riesgo; en la misma consulta se piden tus exámenes. Con sus resultados, tu plan firmado." />
       <section style={{ paddingBottom: 96 }}><div className="wrap"><Servicios categorias={["medicina"]} /></div></section>
       <section className="seccion seccion-roja">
         <div className="wrap">

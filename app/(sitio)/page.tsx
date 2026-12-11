@@ -22,7 +22,7 @@ export default function Inicio() {
     <>
       {/* 01 · Hero: foto a sangre con folio rojo arriba (lámina 21) y la barra de reserva abajo */}
       <section className="hero">
-        <Foto id="rostro" fondo prioridad sizes="100vw" />
+        <Foto id="luz" fondo prioridad sizes="(max-width: 720px) 100vw, 55vw" />
         <div className="wrap hero-cuerpo">
           <p className="hero-meta"><span>Medellín · Colombia</span><span>The Age Society</span><span>2027</span></p>
           <div>
@@ -65,7 +65,7 @@ export default function Inicio() {
           <div className="rejilla mosaico">
             {MOSAICO.map((m) => (
               <Link key={m.titulo} href={m.href} className={`pieza ${m.clase}`}>
-                {m.clase === "pieza-grande" && <Foto id="perfil" fondo sizes="(max-width: 900px) 100vw, 45vw" />}
+                {m.clase === "pieza-grande" && <Foto id="capucha" fondo sizes="(max-width: 900px) 100vw, 45vw" />}
                 <p className="etiqueta" style={{ margin: 0 }}>{m.etiqueta}</p>
                 <div>
                   <h3>{m.titulo} →</h3>
@@ -127,7 +127,7 @@ export default function Inicio() {
 
       {/* 07 · La sede: banda de foto a sangre y las dos fases */}
       <section className="banda-foto">
-        <Foto id="panel" fondo sizes="100vw" />
+        <Foto id="tela" fondo sizes="100vw" />
         <div className="wrap">
           <Folio izq="La sede · Medellín" der={`07 / ${TOTAL}`} />
           <h2 className="display" style={{ fontSize: "clamp(44px, 7.5vw, 120px)" }}><Rotulo t={"Concreto, acero y luz.\nNada que parezca un hospital."} /></h2>

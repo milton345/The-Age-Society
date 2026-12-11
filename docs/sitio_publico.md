@@ -40,7 +40,7 @@ El 11-dic-2026 una sesión auxiliar revisó 7 páginas del sitio con un navegado
 | Precio "desde" y duración de cada servicio | `SERVICIOS[].precioDesde`, `duracionMin` |
 | ¿Cupo de miembros en la sede? | No está en el sitio. Se agrega si se decide. |
 | Número de WhatsApp del concierge | `NEXT_PUBLIC_WHATSAPP_CONCIERGE` en Vercel |
-| Fotografía propia (sesión de fotos) y bio del director médico | Reemplaza las fotos de stock de `public/fotos` (ver `lib/fotos.ts`) |
+| Autorización escrita de Nomádica y fotos en alta resolución; bio del director médico | `public/fotos` y `lib/fotos.ts` |
 
 ## Requiere validación externa
 
@@ -48,7 +48,7 @@ El 11-dic-2026 una sesión auxiliar revisó 7 páginas del sitio con un navegado
 - **Concierge por WhatsApp** (Ley 1581/2012): aunque el sitio advierte no compartir datos de salud, alguien puede escribirlos. Hace falta un protocolo para el equipo y un aviso de privacidad del canal.
 - **Habilitación REPS de telemedicina** antes de abrir la agenda real.
 - **Qué servicio cae en cada fase de la sede** (fase 1 sin habilitación; fase 2 con la IPS habilitada). El sitio pone en fase médica la consulta presencial, la medición funcional y todo lo que requiere indicación. Falta confirmar con el abogado sanitario la crio, la cama de magnetoterapia con luz roja y el masaje.
-- **Fotos de stock con personas** (Unsplash no garantiza autorizaciones de modelo): sirven para el sitio mientras tanto, no para pauta pagada.
+- **Fotos de las presentaciones de Nomádica:** Milton afirma que Nomádica autorizó su uso, y las publica como prueba asumiendo el riesgo. Falta la autorización por escrito con el origen y la licencia de cada foto (agencia, fotógrafo, modelo).
 
 ## Reglas que el test hace cumplir
 
@@ -75,7 +75,7 @@ El 11-dic-2026 una sesión auxiliar revisó 7 páginas del sitio con un navegado
 - **Bloques de la paleta:** el manifiesto va en Signal Red, "Cómo funciona" en Lab Grey, y las secciones claras en blanco. El cierre de cada página es un degradado de negro a rojo ("The future is now").
 - **Mosaico de servicios:** una pieza con foto y cuatro en rojo, gris, blanco y negro, como las rejillas de aplicaciones del logo. Las etiquetas van en cajas negras, como el universo visual del moodboard.
 - **Pie:** el logo horizontal a todo el ancho.
-- **Fotos:** stock con licencia Unsplash en `public/fotos`, con créditos en `public/fotos/CREDITOS.md`. Donde se pueda confundir con la sede o con un equipo, la foto lleva el pie "imagen de referencia". Las fotos de las láminas de Nomádica son referencias de terceros y **no se publican**.
+- **Fotos:** son las de las modelos de las presentaciones de Nomádica. Salen del moodboard "The New Code" y de la Presentación 02, recortadas sin textos. Por decisión de Milton se usan como prueba: él afirma que Nomádica lo autorizó y asume el riesgo. Fuente y pendientes en `public/fotos/CREDITOS.md`. Las láminas que traen pegado el logotipo de otra propuesta no se usan. Donde una foto se pueda confundir con la sede o con un equipo, lleva el pie "imagen de referencia".
 
 **Lenguaje e información (MAESTRO 11-dic).**
 - La puerta de entrada se llama **"Consulta de longevidad"**. Los botones dicen "Agenda tu consulta", no "valoración". El protocolo interno sigue siendo TAS-P01 (valoración inicial).

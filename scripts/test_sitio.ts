@@ -72,15 +72,16 @@ check("el sitio no nombra a Remedy Place", !/remedy/i.test(todo), paginas.filter
 check("no hay imágenes externas en el sitio (fotos: archivos locales en public/fotos)", !/https?:\/\/[^"'`]+\.(jpg|jpeg|png|webp|mp4)/i.test(textoPaginas));
 check("no se copian sus nombres de producto (Day Pass, Remedies, Tech-Remedies)", !/day ?pass|tech-?remed|the remedies/i.test(todo));
 
-section("6b. Fotografía: con licencia, con crédito y sin hacerse pasar por la sede");
+section("6b. Fotografía: con fuente y autorización registradas, sin hacerse pasar por la sede");
 const dirFotos = join(raiz, "public", "fotos");
 const creditos = existsSync(join(dirFotos, "CREDITOS.md")) ? readFileSync(join(dirFotos, "CREDITOS.md"), "utf8") : "";
-check("existe public/fotos/CREDITOS.md con la licencia", /Unsplash License|licencia/i.test(creditos));
+check("CREDITOS.md registra la fuente (Nomádica) y la autorización", /Nomádica/.test(creditos) && /autorizaci[oó]n/i.test(creditos));
 const archivosFoto = existsSync(dirFotos) ? readdirSync(dirFotos).filter((f) => f !== "CREDITOS.md") : [];
+check("hay fotos y todas son webp locales", archivosFoto.length > 0 && archivosFoto.every((f) => /\.webp$/.test(f)));
 for (const f of archivosFoto) check(`${f}: aparece en CREDITOS.md`, creditos.includes(f));
 for (const [id, f] of Object.entries(FOTOS)) {
   for (const w of f.anchos) check(`foto ${id} ${w}: el archivo existe`, existsSync(join(raiz, "public", rutaFoto(id as keyof typeof FOTOS, w))));
-  check(`foto ${id}: autor, fuente y texto alternativo`, f.autor.length > 0 && /^https:\/\/unsplash\.com\/photos\//.test(f.fuente) && f.alt.length > 10 && creditos.includes(f.fuente));
+  check(`foto ${id}: fuente de Nomádica con lámina y texto alternativo`, /^Nomádica · .+l[aá]mina/.test(f.fuente) && f.alt.length > 10);
 }
 check("las fotos de referencia lo dicen en la página", /imagen de referencia/i.test(textoPaginas));
 check("CREDITOS.md dice que ninguna foto es de la sede ni de pacientes", /ninguna foto es de la sede/i.test(creditos) && /pacientes/i.test(creditos));
