@@ -39,7 +39,7 @@ export default async function Hoy() {
               <td>{hora(c.starts_at)}</td>
               <td>{c.priority && <span className="chip" title={c.priority_reason ?? ""}>▲ Prioritaria</span>} {nombre.get(c.patient_id) ?? "—"}</td>
               <td>{c.kind}</td><td>{c.modality}</td><td>{c.status}</td>
-              <td>{s.role === "physician" && <Link href={`/md/pacientes/${c.patient_id}?cita=${c.id}`}>Ficha →</Link>}</td>
+              <td>{s.role === "physician" && <><Link href={`/md/pacientes/${c.patient_id}?cita=${c.id}`}>Ficha →</Link>{c.modality === "telemedicina" && c.status === "confirmada" && <> · <Link href={`/md/citas/${c.id}/sala`}>Sala</Link></>}</>}</td>
             </tr>
           ))}
           {(citas ?? []).length === 0 && <tr><td colSpan={6} className="muted">Sin citas hoy.</td></tr>}
