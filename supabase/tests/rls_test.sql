@@ -365,6 +365,68 @@ begin
   perform pg_temp.as_root();
 end $$;
 
+-- ── 0005 · Plan, check-in y alarmas ──────────────────────────────────────────────
+do $$
+declare
+  p1 uuid := '00000000-0000-4000-8000-0000000000a1';
+  p2 uuid := '00000000-0000-4000-8000-0000000000a2';
+  d1 uuid := '00000000-0000-4000-8000-0000000000d1';
+  d2 uuid := '00000000-0000-4000-8000-0000000000d2';
+  cp uuid; ck uuid; ev uuid; n int; failed boolean;
+begin
+  perform pg_temp.as_user(d1);
+  insert into public.care_plans (patient_id, physician_id, content, glp1_phase) values (p1, d1, 'Plan: proteína diaria, fuerza 3 veces por semana.', 'fase0') returning id into cp;
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(p1);
+  select count(*) into n from public.care_plans where id = cp;
+  perform pg_temp.ok('paciente NO ve el plan en borrador', n = 0, n::text);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(d1);
+  update public.care_plans set status = 'firmado' where id = cp;
+  failed := false;
+  begin update public.care_plans set content = 'Cambio después de firmar, no permitido.' where id = cp; exception when others then failed := true; end;
+  perform pg_temp.ok('plan firmado es inmutable', failed);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(p1);
+  select count(*) into n from public.care_plans where id = cp;
+  perform pg_temp.ok('paciente ve el plan firmado', n = 1, n::text);
+  insert into public.checkins (patient_id, week_of, weight_kg, alarm_codes) values (p1, current_date, 82, '{vomito_persistente,mareo_deshidratacion}') returning id into ck;
+  select count(*) into n from public.red_flag_events where checkin_id = ck;
+  perform pg_temp.ok('el check-in dispara las alarmas en la base', n = 2, n::text);
+  select count(*) into n from public.red_flag_events where checkin_id = ck and level = 'urgente' and sla_due_at = detected_at + interval '4 hours';
+  perform pg_temp.ok('urgente con SLA de 4 h', n = 1, n::text);
+  failed := false;
+  begin insert into public.checkins (patient_id, week_of, alarm_codes) values (p1, current_date, '{inventado}'); exception when others then failed := true; end;
+  perform pg_temp.ok('código de alarma desconocido: rechazado', failed);
+  failed := false;
+  begin insert into public.red_flag_events (patient_id, code, level, sla_due_at) values (p1, 'animo_bajo', 'prioritario', now()); exception when others then failed := true; end;
+  perform pg_temp.ok('paciente NO crea ni borra alertas a mano', failed);
+  update public.checkins set weight_kg = 70 where id = ck;
+  get diagnostics n = row_count;
+  perform pg_temp.ok('check-in no se reescribe', n = 0, n::text);
+  select id into ev from public.red_flag_events where checkin_id = ck and level = 'urgente';
+  failed := false;
+  begin perform public.ack_red_flag(ev, 'Me acuso yo mismo'); exception when others then failed := true; end;
+  perform pg_temp.ok('paciente NO da acuse', failed);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(p2);
+  select count(*) into n from public.checkins where patient_id = p1;
+  perform pg_temp.ok('otro paciente NO ve check-ins ajenos', n = 0, n::text);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(d2);
+  select count(*) into n from public.red_flag_events where patient_id = p1;
+  perform pg_temp.ok('médico ajeno NO ve las alertas', n = 0, n::text);
+  failed := false;
+  begin perform public.ack_red_flag(ev, 'Acuse ajeno'); exception when others then failed := true; end;
+  perform pg_temp.ok('médico ajeno NO da acuse', failed);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(d1);
+  perform public.ack_red_flag(ev, 'Llamada telefónica, remitida a urgencias.', true);
+  perform pg_temp.as_root();
+  select count(*) into n from public.red_flag_events where id = ev and acked_by = d1 and acked_at is not null and closed_at is not null;
+  perform pg_temp.ok('acuse del médico tratante: quién, cuándo y qué se hizo', n = 1, n::text);
+end $$;
+
 -- @@SECCIONES@@ (cada etapa añade su bloque arriba de esta línea)
 
 -- ── Resultado ────────────────────────────────────────────────────────────────────
