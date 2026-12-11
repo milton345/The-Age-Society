@@ -20,7 +20,7 @@ Toda relación con The Age Society empieza aquí: *"Se entra por una consulta de
 
 ## 2. Modalidad
 
-| | Presencial (sede Medellín, apertura estimada en el 1.er trimestre de 2028) | Telemedicina (puede arrancar antes de la sede) |
+| | Presencial (sede Medellín, apertura jun–ago 2027) | Telemedicina (desde feb-2027) |
 |---|---|---|
 | Signos vitales | Medidos en el consultorio | Presión arterial con tensiómetro de brazo validado en casa (protocolo de 3 tomas); peso en ayunas; cintura con instrucciones en video |
 | Composición y función | InBody, dinamómetro, batería funcional | Diferidas a la primera visita presencial o a un aliado |
