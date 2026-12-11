@@ -39,7 +39,7 @@ export function SitioFooter() {
             <p>Tus datos de salud nunca viajan por WhatsApp ni por correo.</p>
           </div>
         </div>
-        <p className="marquesina" style={{ marginTop: 48 }}><span>© {new Date().getFullYear()} The Age Society</span><span>theagesociety.com</span><span>Textos en revisión jurídica</span></p>
+        <p className="marquesina" style={{ marginTop: 48 }}><span>© {new Date().getFullYear()} The Age Society</span><span>theagesociety.com</span><span>Operado por SALUTEC S.A.S.</span><span>Textos en revisión jurídica</span></p>
       </div>
     </footer>
   );

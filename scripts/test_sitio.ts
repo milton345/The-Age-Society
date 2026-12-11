@@ -51,7 +51,9 @@ section("3b. Equipos: solo lo que la sede va a tener (arquitectos, 9 y 11-dic)")
 check("sin tina ni baño de hielo (solo crio eléctrica)", !/tina de hielo|ba[ñn]o de hielo|ice bath|inmersi[oó]n en (agua )?fr[ií]a/i.test(todo));
 check("Thermage salió de la oferta", !/thermage/i.test(todo));
 check("sin marcas de equipos en el sitio (nombres genéricos)", !/morpheus|candela|picosure|inmode|visbody|atlantis|blue ocean|cryobuilt/i.test(todo));
-check("sin equipos aún no decididos (láser M8, rodillo, botas de compresión)", !/\bM8\b|rodillo|botas|presoterapia/i.test(todo));
+check("sin equipos aún no decididos (rodillo, botas de compresión)", !/rodillo|botas|presoterapia/i.test(todo));
+check("sin láser de picosegundos (lo reemplazó Trinity)", !/picosegundo/i.test(todo));
+check("estética: Trinity se promociona solo como Liftoning, nunca depilación", !/depilaci|trinity/i.test(todo) && SERVICIOS.some((s) => s.id === "estetica" && /Liftoning/.test(s.resumen)));
 
 section("4. Precios, duraciones y créditos: no se inventan");
 for (const p of PLANES) check(`plan ${p.id}: precio null (por definir) o entero positivo`, p.precio === null || (Number.isInteger(p.precio) && p.precio > 0));

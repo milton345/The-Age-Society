@@ -7,7 +7,7 @@ import { DESPUES, DIRECCION_MEDICA, FECHAS, FORMAS, PASOS, RESPALDO } from "@/li
 const MOSAICO = [
   { href: "/medicina", etiqueta: "Medicina · telemedicina y sede", titulo: "Consulta de valoración", texto: "Historia completa, examen, riesgo y un plan firmado por tu médico. Así empieza todo." },
   { href: "/medicina", etiqueta: "Medicina", titulo: "Laboratorios y edad biológica", texto: "Con la lectura de tu médico. Nunca un número suelto." },
-  { href: "/recuperacion", etiqueta: "Sede", titulo: "Recuperación", texto: "Crio, sauna infrarroja, luz roja y masaje." },
+  { href: "/recuperacion", etiqueta: "Sede", titulo: "Recuperación", texto: "Crio, sauna, luz roja y masaje." },
   { href: "/servicios#indicacion", etiqueta: "Por valoración", titulo: "Por indicación médica", texto: "Hiperbárica, sueros y estética médica." },
   { href: "/medicina#app", etiqueta: "Entre visitas", titulo: "La app", texto: "Plan, check-in semanal y señales de alarma." },
 ];

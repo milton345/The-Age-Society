@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "La sede" };
 export default function LaSede() {
   return (
     <>
-      <Cabecera etiqueta="Medellín" titulo="La sede." texto={`Abre ${FECHAS.sede}. Concreto, acero inoxidable y luz: un lugar con aire y rigor, lejos de la estética de clínica y de spa.`} />
+      <Cabecera etiqueta="Medellín" titulo="La sede." texto={`Abre por fases ${FECHAS.sede}: primero el club de bienestar; después, los servicios médicos presenciales. Concreto, acero inoxidable y luz, lejos de la estética de clínica y de spa.`} />
       <section className="seccion" style={{ minHeight: "60vh", background: "radial-gradient(60% 70% at 70% 40%, rgba(255,30,0,0.35), transparent 70%), var(--tas-black)", display: "grid", placeItems: "center" }}>
         <div style={{ textAlign: "center" }}>
           <Estrella size={160} color="var(--tas-red)" />
@@ -20,8 +20,8 @@ export default function LaSede() {
         <div className="wrap rejilla rejilla-3">
           {[
             ["Consultorios", "Para la valoración presencial y el examen físico."],
-            ["Movimiento", "Medición funcional: composición corporal con escáner 3D y VO2 máx."],
-            ["Recuperación", "Crio, saunas infrarrojas, luz roja y masaje. Hiperbárica y sueros, con indicación médica."],
+            ["Movimiento", "Medición funcional: composición corporal con escáner 3D y VO2 máx. Láser terapéutico con indicación."],
+            ["Recuperación", "Crio, sauna, luz roja con magnetoterapia y masaje. Hiperbárica y sueros, con indicación médica."],
             ["Club social", "Un lugar para quedarse antes o después de tu sesión."],
             ["Mientras tanto", `Telemedicina desde ${FECHAS.telemedicina}: empiezas antes de que abramos.`],
           ].map(([t, d]) => <div key={t} className="celda"><h3 style={{ fontSize: 26, fontWeight: 400, margin: 0 }}>{t}</h3><p className="muted" style={{ margin: 0 }}>{d}</p></div>)}

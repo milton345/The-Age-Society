@@ -31,7 +31,7 @@ export default function Membresias() {
           <p className="etiqueta">Compara</p>
           <h2 className="titular">Qué incluye cada nivel.</h2>
           <Comparador />
-          <p className="muted" style={{ fontSize: 13, marginTop: 16 }}>Lo que requiere indicación médica (hiperbárica, sueros, estética médica) nunca viene incluido en una membresía: se usa solo si tu médico lo indica después de la valoración. Sauna infrarroja y crio, dentro de lo que diga tu plan firmado.</p>
+          <p className="muted" style={{ fontSize: 13, marginTop: 16 }}>Lo que requiere indicación médica (hiperbárica, sueros, estética médica) nunca viene incluido en una membresía: se usa solo si tu médico lo indica después de la valoración. Sauna y crio, dentro de lo que diga tu plan firmado.</p>
         </div>
       </section>
 

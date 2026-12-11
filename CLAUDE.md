@@ -3,10 +3,10 @@
 **Creado:** 11-dic-2026. **Dueño:** Dr. Milton Lara (director médico), con Nicolás Moreno y María Alejandra Cobos.
 
 ## Qué es
-The Age Society (TAS) es un **centro de longevidad premium** en Medellín, con **telemedicina desde febrero de 2027** y una sede física que abre entre **junio y agosto de 2027** (actualización de Milton, 11-dic; el Plan Centro del 06-nov decía febrero de 2028). Combina:
+The Age Society (TAS) es un **centro de longevidad premium** en Medellín, con **telemedicina desde febrero de 2027** y una sede física que abre en **junio-julio de 2027, por fases**: fase 1, club de bienestar sin servicios que requieran habilitación; fase 2, IPS habilitada (MAESTRO 11-dic; el Plan Centro del 06-nov decía febrero de 2028). **Opera SALUTEC S.A.S.**, que también publica la app. Combina:
 - **consulta médica seria**, con telemedicina;
-- recuperación al estilo Remedy Place: crio eléctrica (**sin tina de hielo**), saunas infrarrojas, hiperbárica, sueros en salas privadas, luz roja y PEMF, y masaje; medición con escáner de composición corporal y VO2 máx (definido con los arquitectos, 9 y 11-dic);
-- estética médica en la beauty room: láser CO2 fraccionado, radiofrecuencia con microagujas (Morpheus8) y láser de picosegundos. **Thermage salió** (9-dic);
+- recuperación al estilo Remedy Place: crio y sauna (modelos por elegir; **sin tinas de frío**), cama de magnetoterapia con paneles de luz roja, láser terapéutico M8, hiperbárica, sueros en salas privadas y masaje; medición con escáner de composición corporal y VO2 máx;
+- estética médica en la beauty room: láser CO2 fraccionado, Morpheus8 y Trinity, que se promociona **solo como "Liftoning"**, no depilación. **Thermage y el láser de picosegundos salieron** (MAESTRO 11-dic);
 - una **aplicación** que acompaña al miembro entre visitas: seguimiento y planes de entrenamiento y nutrición.
 
 Este repo es **la aplicación**: la app del médico y la app del paciente (miembro). **La app sale en febrero de 2027 con telemedicina**, antes que la sede: el MVP tiene que estar listo para eso.
@@ -20,7 +20,7 @@ Este repo es **la aplicación**: la app del médico y la app del paciente (miemb
 
 ## No negociables
 - **La IA no prescribe, no dosifica, no diagnostica y no interpreta laboratorios.** El motor calcula y propone borradores; el médico decide y firma.
-- **Firma por acto:** nota de consulta, plan, orden de laboratorio, fórmula y lectura de resultados llevan `signed_by` (médico con ReTHUS) y `signed_at`. Lo firmado es inmutable; las correcciones van como adenda.
+- **Firma por acto:** nota de consulta, plan, orden de laboratorio, fórmula y lectura de resultados llevan `signed_by` (médico con ReTHUS) y `signed_at`. Lo firmado es inmutable; las correcciones van como adenda. **Firmar = reautenticarse + hash del contenido firmado** (MAESTRO 11-dic; 🔴 pendiente de implementar).
 - **Gate de protocolos:** `lib/clinical_approval.ts` (patrón de Elevia) registra la versión de cada protocolo y de cada artefacto del motor firmada por el director médico. Si cambias un umbral, una pregunta o un paso, **sube la versión y pon `approved: false`**. Se extiende, jamás se debilita.
 - **Lo desconocido bloquea.** No se quitan red flags. A quien no cumplió no se le recorta. Con GLP-1 nunca hay déficit apilado. Nunca se prometen kilos ni plazos.
 - **Cero PHI en WhatsApp o correo:** solo "tienes una actualización" y un enlace.

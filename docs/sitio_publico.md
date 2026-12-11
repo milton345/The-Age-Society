@@ -54,6 +54,12 @@ El 11-dic-2026 una sesión auxiliar revisó 7 páginas del sitio con un navegado
 
 ## Ronda 1 de cambios (11-dic)
 - Logo oficial (estrella radial, apilado) y tipografía Instrument Sans. Ver `docs/marca/README.md`.
-- Equipos según la sesión con los arquitectos (9-dic) y el 11-dic: **crio eléctrica sin tina de hielo**, saunas infrarrojas, luz roja y PEMF, masaje, medición (composición corporal y VO2 máx), hiperbárica, sueros en salas privadas, estética médica (CO2 fraccionado, radiofrecuencia con microagujas, picosegundos). **Thermage salió.** En el sitio van nombres genéricos, sin marcas.
-- No se publica lo pendiente de decidir: láser M8, rodillo, botas de compresión ni péptidos.
-- La-sede suma "Movimiento" y "Club social".
+- Equipos según el MAESTRO del 11-dic y la sesión con los arquitectos (9-dic):
+  - **Recuperación:** crio y sauna (modelos por elegir, **sin tinas de frío**), cama de magnetoterapia con paneles de luz roja, masaje.
+  - **Medición:** composición corporal y VO2 máx.
+  - **Por indicación:** láser terapéutico (M8), hiperbárica, sueros en salas privadas.
+  - **Estética médica:** CO2 fraccionado, radiofrecuencia con microagujas y **Liftoning**. Trinity se promociona solo así, nunca como depilación.
+  - **Salieron** Thermage y el láser de picosegundos. En el sitio van nombres genéricos, sin marcas.
+- No se publica lo pendiente de decidir: rodillo, botas de compresión ni péptidos.
+- Sede: **junio–julio de 2027, por fases** (primero el club de bienestar; después, los servicios médicos presenciales). La sede suma "Movimiento" y "Club social".
+- Pie de página: "Operado por SALUTEC S.A.S."
