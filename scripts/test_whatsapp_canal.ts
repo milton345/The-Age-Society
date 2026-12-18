@@ -41,14 +41,14 @@ async function main() {
     return { ok: true, status: 200, json: async () => ({ messages: [{ id: "wamid.1" }] }) };
   });
   const r1 = await meta.enviarTexto(grupo, "Hola grupo");
-  check("Meta OK devuelve el id del mensaje", r1.ok && r1.idMensaje === "wamid.1");
+  check("Meta OK devuelve el id del mensaje", "idMensaje" in r1 && r1.idMensaje === "wamid.1");
   check("va al endpoint del número, con el token en la cabecera (no en la URL)", llamadas[0].url === "https://graph.facebook.com/v21.0/999/messages" && llamadas[0].headers.Authorization === "Bearer TOKEN" && !llamadas[0].url.includes("TOKEN"));
   const metaMal = new CanalMeta({ token: "T", phoneNumberId: "9", version: "v21.0" }, async () => ({ ok: false, status: 400, json: async () => ({ error: { message: "bad" } }) }));
   const r2 = await metaMal.enviarTexto(grupo, "x");
-  check("Meta con error: no se marca como enviado", !r2.ok && /400/.test(r2.error));
+  check("Meta con error: no se marca como enviado", "error" in r2 && /400/.test(r2.error));
   const metaCaido = new CanalMeta({ token: "T", phoneNumberId: "9", version: "v21.0" }, async () => { throw new Error("timeout"); });
   const r3 = await metaCaido.enviarTexto(grupo, "x");
-  check("red caída: error, no excepción", !r3.ok && /timeout/.test(r3.error));
+  check("red caída: error, no excepción", "error" in r3 && /timeout/.test(r3.error));
 
   section("4. Despacho");
   const marcas: Record<string, string> = {};
