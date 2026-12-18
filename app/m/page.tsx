@@ -24,12 +24,13 @@ export default async function MiembroInicio({ searchParams }: { searchParams: Pr
   const vacio = { count: 0, data: null };
   const [consents, intakes, citas, docs] = sb
     ? await Promise.all([
-        sb.from("consents").select("id", { count: "exact", head: true }).eq("patient_id", s.userId),
+        // Vigentes y obligatorias: una autorización vieja o solo la de WhatsApp no cuentan.
+        sb.rpc("has_current_consents", { p_patient: s.userId }),
         sb.from("intakes").select("id", { count: "exact", head: true }).eq("patient_id", s.userId),
         sb.from("appointments").select("id, starts_at, status, modality").eq("patient_id", s.userId).in("status", ["pendiente_pago", "confirmada"]).gte("starts_at", new Date().toISOString()).order("starts_at").limit(1),
         sb.from("documents").select("id", { count: "exact", head: true }).eq("patient_id", s.userId),
       ])
-    : [vacio, vacio, { data: [] }, vacio];
+    : [{ data: false }, vacio, { data: [] }, vacio];
   const proxima = (citas.data ?? [])[0];
   return (
     <section>
@@ -49,7 +50,7 @@ export default async function MiembroInicio({ searchParams }: { searchParams: Pr
       {sp.ok === "preconsulta" && <p role="status">Preconsulta enviada. Tu médico la leerá antes de verte.</p>}
       <p className="mono muted">Para tu primera consulta</p>
       <ol style={{ listStyle: "none", padding: 0, margin: 0 }}>
-        <Paso n={1} titulo="Autorizaciones (datos y telemedicina)" hecho={(consents.count ?? 0) > 0} href="/m/consentimientos" cta="Leer y aceptar" />
+        <Paso n={1} titulo="Autorizaciones (datos y telemedicina)" hecho={consents.data === true} href="/m/consentimientos" cta="Leer y aceptar" />
         <Paso n={2} titulo="Preconsulta" hecho={(intakes.count ?? 0) > 0} href="/m/preconsulta" cta="Empezar" />
         <Paso n={3} titulo="Reservar y pagar la consulta" hecho={!!proxima && proxima.status === "confirmada"} href="/m/citas/nueva" cta="Reservar" />
         <Paso n={4} titulo="Subir exámenes previos (opcional)" hecho={(docs.count ?? 0) > 0} href="/m/documentos" cta="Subir PDF" />

@@ -29,8 +29,8 @@ export default async function NuevaCita({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const sb = await supabaseServer();
   if (!sb) return <p>Sin configuración.</p>;
-  const [{ count: consents }, { count: intakes }, { data: precios }, { data: slots }, { data: tomadas }, { data: medicos }] = await Promise.all([
-    sb.from("consents").select("id", { count: "exact", head: true }).eq("patient_id", s.userId),
+  const [{ data: consentsOk }, { count: intakes }, { data: precios }, { data: slots }, { data: tomadas }, { data: medicos }] = await Promise.all([
+    sb.rpc("has_current_consents", { p_patient: s.userId }),
     sb.from("intakes").select("id", { count: "exact", head: true }).eq("patient_id", s.userId),
     sb.from("service_prices").select("kind, label, price_cents"),
     sb.from("physician_slots").select("id, physician_id, starts_at, modality").gt("starts_at", new Date().toISOString()).order("starts_at").limit(60),
@@ -40,7 +40,7 @@ export default async function NuevaCita({ searchParams }: { searchParams: Promis
   const ocupados = new Set(((tomadas as { slot_id: string }[] | null) ?? []).map((t) => t.slot_id));
   const libres = (slots ?? []).filter((x) => !ocupados.has(x.id));
   const nombre = new Map((medicos ?? []).map((m) => [m.id, m.signature_name]));
-  const listo = (consents ?? 0) > 0;
+  const listo = consentsOk === true;
   return (
     <section className="stack">
       <h1 style={{ fontSize: 36, fontWeight: 400 }}>Reservar</h1>

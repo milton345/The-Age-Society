@@ -427,6 +427,192 @@ begin
   perform pg_temp.ok('acuse del médico tratante: quién, cuándo y qué se hizo', n = 1, n::text);
 end $$;
 
+-- ── 0006 · WhatsApp con autorización, entrenador y PDF del plan ──────────────────
+-- t1: entrenador de p1. p1 autoriza WhatsApp; p2 no.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-0000000000f1', 'rls.entrenador1@example.test', '{"full_name":"Entrenador Uno"}');
+update public.profiles set role = 'trainer' where id = '00000000-0000-4000-8000-0000000000f1';
+insert into public.trainers (id, display_name) values ('00000000-0000-4000-8000-0000000000f1', 'Entrenador Uno');
+insert into public.trainer_assignments (patient_id, trainer_id) values
+  ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000f1');
+
+do $$
+declare
+  p1 uuid := '00000000-0000-4000-8000-0000000000a1';
+  p2 uuid := '00000000-0000-4000-8000-0000000000a2';
+  d1 uuid := '00000000-0000-4000-8000-0000000000d1';
+  d2 uuid := '00000000-0000-4000-8000-0000000000d2';
+  t1 uuid := '00000000-0000-4000-8000-0000000000f1';
+  s1 uuid := '00000000-0000-4000-8000-0000000000c1';
+  wp jsonb := '{"week":1,"targets":{"kcal":1900,"protein_g":140},"meals":[],"training":[]}';
+  cp uuid; cp_sin uuid; cp_bor uuid; doc uuid; ob uuid; n int; failed boolean; ok boolean;
+  h text := repeat('a', 64);
+begin
+  -- Autorización: opcional, no bloquea la atención.
+  perform pg_temp.as_root();
+  delete from public.consents where kind = 'whatsapp_seguimiento';
+  perform pg_temp.ok('wa: la autorización de WhatsApp es opcional (no exige has_current_consents)',
+    (select required from public.consent_documents where kind = 'whatsapp_seguimiento' and active) = false);
+  perform pg_temp.as_user(p1);
+  ok := public.has_current_consents(p1);
+  perform pg_temp.ok('wa: sin autorizar WhatsApp, los consentimientos obligatorios siguen vigentes', ok);
+  ok := public.has_whatsapp_consent(p1);
+  perform pg_temp.ok('wa: sin aceptarla, no hay autorización de WhatsApp', not ok);
+  insert into public.consents (patient_id, kind, version, sha256, accepted_at)
+    select p1, kind, version, sha256, now() + interval '10 years' from public.consent_documents where kind = 'whatsapp_seguimiento' and active;
+  ok := public.has_whatsapp_consent(p1);
+  perform pg_temp.ok('wa: aceptada, queda vigente', ok);
+  select count(*) into n from public.consents where patient_id = p1 and kind = 'whatsapp_seguimiento' and accepted_at > now() + interval '1 day';
+  perform pg_temp.ok('wa: la fecha de aceptación la pone la base, no el cliente', n = 0, n::text);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(p2);
+  ok := public.has_whatsapp_consent(p1);
+  perform pg_temp.ok('wa: un paciente no averigua la autorización de otro', not ok);
+
+  -- Entrenador: ve nombre y plan de SU paciente; nada clínico.
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(t1);
+  select count(*) into n from public.trainer_patients();
+  perform pg_temp.ok('ent: ve a su paciente asignado (y solo a él)', n = 1, n::text);
+  select count(*) into n from public.profiles where id in (p1, p2);
+  perform pg_temp.ok('ent: NO lee perfiles completos (fecha, sexo, teléfono)', n = 0, n::text);
+  select count(*) into n from public.care_plans;
+  perform pg_temp.ok('ent: NO ve planes de cuidado (contenido clínico)', n = 0, n::text);
+  select count(*) into n from public.encounters;
+  perform pg_temp.ok('ent: NO ve notas de consulta', n = 0, n::text);
+  select count(*) into n from public.prescriptions;
+  perform pg_temp.ok('ent: NO ve fórmulas', n = 0, n::text);
+  select count(*) into n from public.lab_results;
+  perform pg_temp.ok('ent: NO ve resultados de laboratorio', n = 0, n::text);
+  select count(*) into n from public.intakes;
+  perform pg_temp.ok('ent: NO ve la preconsulta', n = 0, n::text);
+  select count(*) into n from public.checkins;
+  perform pg_temp.ok('ent: NO ve check-ins (ánimo, alarmas)', n = 0, n::text);
+  select count(*) into n from public.documents;
+  perform pg_temp.ok('ent: NO ve PDF de laboratorio', n = 0, n::text);
+  failed := false;
+  begin
+    insert into public.care_plans (patient_id, physician_id, content) values (p1, d1, 'Plan escrito por el entrenador, no permitido.');
+  exception when others then failed := true; end;
+  perform pg_temp.ok('ent: NO escribe planes', failed);
+
+  -- PDF solo de un plan firmado y estructurado.
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(d1);
+  insert into public.care_plans (patient_id, physician_id, content, weekly_plan, status)
+    values (p1, d1, 'Plan firmado con versión estructurada para PDF.', wp, 'firmado') returning id into cp;
+  insert into public.care_plans (patient_id, physician_id, content, status)
+    values (p1, d1, 'Plan firmado sin versión estructurada.', 'firmado') returning id into cp_sin;
+  insert into public.care_plans (patient_id, physician_id, content, weekly_plan)
+    values (p1, d1, 'Plan en borrador con estructura.', wp) returning id into cp_bor;
+  failed := false;
+  begin insert into public.plan_documents (patient_id, care_plan_id, kind, storage_path, sha256, generator_version)
+    values (p1, cp_bor, 'nutricion', p1 || '/' || cp_bor || '/nutricion.pdf', h, 't'); exception when others then failed := true; end;
+  perform pg_temp.ok('pdf: NO sale de un plan en borrador', failed);
+  failed := false;
+  begin insert into public.plan_documents (patient_id, care_plan_id, kind, storage_path, sha256, generator_version)
+    values (p1, cp_sin, 'nutricion', p1 || '/' || cp_sin || '/nutricion.pdf', h, 't'); exception when others then failed := true; end;
+  perform pg_temp.ok('pdf: NO sale de un plan sin versión estructurada', failed);
+  insert into public.plan_documents (patient_id, care_plan_id, kind, storage_path, sha256, generator_version)
+    values (p1, cp, 'nutricion', p1 || '/' || cp || '/nutricion.pdf', h, 't') returning id into doc;
+  perform pg_temp.as_root();
+  select count(*) into n from public.whatsapp_outbox where plan_document_id = doc and kind = 'plan_nutricion_pdf' and status = 'pendiente';
+  perform pg_temp.ok('pdf: con autorización, el PDF firmado se encola solo al grupo', n = 1, n::text);
+  select count(*) into n from public.access_logs where patient_id = p1 and action = 'enqueue_whatsapp' and actor_id = d1;
+  perform pg_temp.ok('pdf: el encolado queda en access_logs con su autor', n >= 1, n::text);
+  perform pg_temp.as_user(d1);
+  failed := false;
+  begin update public.plan_documents set sha256 = repeat('b', 64) where id = doc; exception when others then failed := true; end;
+  get diagnostics n = row_count;
+  perform pg_temp.ok('pdf: el médico no edita el documento', failed or n = 0);
+  perform pg_temp.as_root();
+  failed := false;
+  begin update public.plan_documents set sha256 = repeat('b', 64) where id = doc; exception when others then failed := true; end;
+  perform pg_temp.ok('pdf: el documento es inmutable (ni con permisos de sistema)', failed);
+  perform pg_temp.as_user(d1);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(t1);
+  select count(*) into n from public.plan_documents where patient_id = p1;
+  perform pg_temp.ok('ent: ve los PDF del plan de su paciente', n = 1, n::text);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(d2);
+  select count(*) into n from public.plan_documents where patient_id = p1;
+  perform pg_temp.ok('pdf: médico ajeno NO ve los PDF', n = 0, n::text);
+
+  -- Lo que puede y no puede salir por WhatsApp.
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(t1);
+  insert into public.whatsapp_outbox (patient_id, kind, body, created_by) values (p1, 'mensaje_entrenador', 'Buen trabajo hoy, mañana sube 2 kg en sentadilla.', t1) returning id into ob;
+  perform pg_temp.ok('ent: escribe al grupo de su paciente con autorización', ob is not null);
+  failed := false;
+  begin insert into public.whatsapp_outbox (patient_id, kind, body, created_by) values (p1, 'mensaje_entrenador', 'Sube la semaglutida a 0,5 mg', t1); exception when others then failed := true; end;
+  perform pg_temp.ok('ent: NO escribe sobre medicamentos o dosis', failed);
+  failed := false;
+  begin insert into public.whatsapp_outbox (patient_id, kind, body, created_by) values (p1, 'mensaje_entrenador', 'Tus exámenes salieron bien', t1); exception when others then failed := true; end;
+  perform pg_temp.ok('ent: NO escribe sobre exámenes', failed);
+  failed := false;
+  begin insert into public.whatsapp_outbox (patient_id, kind, plan_document_id, created_by) values (p1, 'plan_nutricion_pdf', doc, t1); exception when others then failed := true; end;
+  perform pg_temp.ok('ent: NO encola PDF (solo mensajes)', failed);
+  failed := false;
+  begin insert into public.whatsapp_outbox (patient_id, kind, body, created_by) values (p2, 'mensaje_entrenador', 'Hola', t1); exception when others then failed := true; end;
+  perform pg_temp.ok('ent: NO escribe a pacientes que no son suyos', failed);
+  failed := false;
+  begin update public.whatsapp_outbox set status = 'enviado' where id = ob; exception when others then failed := true; end;
+  get diagnostics n = row_count;
+  perform pg_temp.ok('ent: NO cambia el estado de un envío (solo el canal)', failed or n = 0);
+  perform pg_temp.as_root();
+  failed := false;
+  begin insert into public.whatsapp_outbox (patient_id, kind, body) values (p1, 'resultado_laboratorio', 'x'); exception when others then failed := true; end;
+  perform pg_temp.ok('wa: exámenes/fórmulas no son un tipo de envío posible', failed);
+  failed := false;
+  begin insert into public.whatsapp_outbox (patient_id, kind, body) values (p2, 'cuestionario', '¿Cómo te fue esta semana?'); exception when others then failed := true; end;
+  perform pg_temp.ok('wa: sin autorización NO se encola nada (ni el sistema)', failed);
+  update public.whatsapp_outbox set status = 'enviado' where id = ob;
+  select count(*) into n from public.whatsapp_outbox where id = ob and sent_at is not null;
+  perform pg_temp.ok('wa: el canal marca enviado con hora', n = 1, n::text);
+  select count(*) into n from public.access_logs where patient_id = p1 and action = 'send_whatsapp';
+  perform pg_temp.ok('wa: cada envío queda en access_logs', n >= 1, n::text);
+  failed := false;
+  begin update public.whatsapp_outbox set body = 'Texto cambiado después' where id = ob; exception when others then failed := true; end;
+  perform pg_temp.ok('wa: un envío no se edita', failed);
+  failed := false;
+  begin delete from public.whatsapp_outbox where id = ob; exception when others then failed := true; end;
+  perform pg_temp.ok('wa: la bandeja no se borra (es la traza)', failed);
+
+  -- Grupo y revocación.
+  perform pg_temp.as_user(s1);
+  insert into public.whatsapp_groups (patient_id, status) values (p1, 'activo');
+  failed := false;
+  begin insert into public.whatsapp_groups (patient_id) values (p2); exception when others then failed := true; end;
+  perform pg_temp.ok('grupo: no se crea sin autorización', failed);
+  perform pg_temp.as_root();
+  insert into public.whatsapp_outbox (patient_id, kind, body) values (p1, 'cuestionario', '¿Cómo te fue con el meal prep?');
+  perform pg_temp.as_user(p1);
+  insert into public.consent_revocations (patient_id, kind) values (p1, 'whatsapp_seguimiento');
+  ok := public.has_whatsapp_consent(p1);
+  perform pg_temp.ok('rev: revocada, deja de estar vigente', not ok);
+  perform pg_temp.as_root();
+  select count(*) into n from public.whatsapp_outbox where patient_id = p1 and status = 'pendiente';
+  perform pg_temp.ok('rev: lo pendiente se cancela', n = 0, n::text);
+  select count(*) into n from public.whatsapp_groups where patient_id = p1 and status = 'retiro_pendiente';
+  perform pg_temp.ok('rev: el número queda para salir del grupo', n = 1, n::text);
+  failed := false;
+  begin insert into public.whatsapp_outbox (patient_id, kind, body) values (p1, 'cuestionario', 'Otra pregunta'); exception when others then failed := true; end;
+  perform pg_temp.ok('rev: después de revocar no se encola nada', failed);
+  perform pg_temp.as_user(p1);
+  insert into public.consents (patient_id, kind, version, sha256)
+    select p1, kind, version, sha256 from public.consent_documents where kind = 'whatsapp_seguimiento' and active;
+  ok := public.has_whatsapp_consent(p1);
+  perform pg_temp.ok('rev: puede volver a autorizar', ok);
+  failed := false;
+  begin
+    insert into public.consents (patient_id, kind, version, sha256)
+      select p1, kind, version, sha256 from public.consent_documents where kind = 'telemedicina' and active;
+  exception when others then failed := true; end;
+  perform pg_temp.ok('consent: una obligatoria no se duplica', failed);
+  perform pg_temp.as_root();
+end $$;
+
 -- @@SECCIONES@@ (cada etapa añade su bloque arriba de esta línea)
 
 -- ── Resultado ────────────────────────────────────────────────────────────────────

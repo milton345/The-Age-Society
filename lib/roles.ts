@@ -4,8 +4,11 @@
  *  - physician: médico con ReTHUS. Ve a SUS pacientes. Único rol que firma actos.
  *  - staff:     agenda y pagos. No lee historias clínicas.
  *  - admin:     configuración y auditoría (access_logs). No firma actos médicos.
+ *  - trainer:   entrenador del plan de acompañamiento. Ve el nombre de SUS pacientes, los
+ *               PDF de su plan firmado y su grupo de WhatsApp. No lee historia, exámenes
+ *               ni fórmulas, no firma y no entra a la app clínica.
  */
-export const ROLES = ["patient", "physician", "staff", "admin"] as const;
+export const ROLES = ["patient", "physician", "staff", "admin", "trainer"] as const;
 export type Role = (typeof ROLES)[number];
 
 export function isRole(x: unknown): x is Role {
@@ -22,6 +25,8 @@ export function homeFor(role: Role): string {
     case "staff":
     case "admin":
       return "/md/agenda";
+    case "trainer":
+      return "/e";
   }
 }
 
