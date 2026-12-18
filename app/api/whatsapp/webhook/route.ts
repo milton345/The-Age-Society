@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { firmaValida, leerMensajes, respuestaVerificacion } from "@/lib/whatsapp/entrada";
+import { alarmasInmediatas } from "@/lib/ciclo/resumen";
 import { supabaseServiceRole } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +33,13 @@ export async function POST(req: NextRequest) {
     const { data } = await sb.rpc("register_whatsapp_inbound", {
       p_wa_message_id: m.waMessageId, p_from: m.de, p_group_id: m.grupoId, p_type: m.tipo, p_body: m.texto, p_received_at: m.recibidoEn,
     });
-    if (data) guardados++;
+    if (!data) continue;
+    guardados++;
+    // Lo urgente (o una frase de autolesión) entra ya a la cola de alertas del médico.
+    // La base solo lo acepta si el autor es el paciente.
+    for (const codigo of alarmasInmediatas(m.texto)) {
+      await sb.rpc("flag_inbound_message", { p_inbound: data, p_code: codigo });
+    }
   }
   return NextResponse.json({ ok: true, guardados });
 }

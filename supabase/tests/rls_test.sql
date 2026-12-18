@@ -666,6 +666,56 @@ begin
   perform pg_temp.as_root();
 end $$;
 
+-- ── 0008 · Ciclo semanal: resumen y alertas inmediatas ───────────────────────────
+do $$
+declare
+  p1 uuid := '00000000-0000-4000-8000-0000000000a1';
+  d1 uuid := '00000000-0000-4000-8000-0000000000d1';
+  d2 uuid := '00000000-0000-4000-8000-0000000000d2';
+  t1 uuid := '00000000-0000-4000-8000-0000000000f1';
+  vp uuid; vt uuid; f uuid; n int; failed boolean;
+begin
+  perform pg_temp.as_root();
+  insert into public.weekly_digests (patient_id, week_of, generator, summary, review_today)
+    values (p1, '2026-12-14', 'reglas-v1', '{"temas":[]}', true);
+  perform pg_temp.as_user(d1);
+  select count(*) into n from public.weekly_digests where patient_id = p1;
+  perform pg_temp.ok('ciclo: el médico tratante lee el resumen semanal', n = 1, n::text);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(t1);
+  select count(*) into n from public.weekly_digests;
+  perform pg_temp.ok('ciclo: el entrenador NO lee el resumen (trae ánimo y alarmas)', n = 0, n::text);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(d2);
+  select count(*) into n from public.weekly_digests;
+  perform pg_temp.ok('ciclo: médico ajeno NO lee el resumen', n = 0, n::text);
+  perform pg_temp.as_root();
+
+  vp := public.register_whatsapp_inbound('wamid.10', '573001112233', 'G-P1', 'text', 'Vomité toda la noche', now());
+  vt := public.register_whatsapp_inbound('wamid.11', '573007778899', 'G-P1', 'text', 'Si vomitas avisa', now());
+  f := public.flag_inbound_message(vp, 'vomito_persistente');
+  perform pg_temp.ok('ciclo: frase urgente del paciente entra a la cola de alertas', f is not null);
+  select count(*) into n from public.red_flag_events where id = f and level = 'urgente' and sla_due_at > now() + interval '3 hours';
+  perform pg_temp.ok('ciclo: con el nivel y el SLA del catálogo', n = 1, n::text);
+  f := public.flag_inbound_message(vp, 'vomito_persistente');
+  perform pg_temp.ok('ciclo: la misma frase no abre dos alertas', f is null);
+  f := public.flag_inbound_message(vt, 'vomito_persistente');
+  perform pg_temp.ok('ciclo: un mensaje del entrenador NO abre alerta', f is null);
+  perform pg_temp.as_user(d1);
+  select count(*) into n from public.red_flag_events where inbound_id = vp;
+  perform pg_temp.ok('ciclo: el médico tratante ve la alerta del grupo', n = 1, n::text);
+  failed := false;
+  begin perform public.flag_inbound_message(vp, 'animo_bajo'); exception when others then failed := true; end;
+  perform pg_temp.ok('ciclo: un usuario NO abre alertas desde el grupo (solo el canal)', failed);
+  perform pg_temp.as_root();
+
+  perform pg_temp.as_root();
+  insert into public.whatsapp_outbox (patient_id, kind, body, dedupe_key) values (p1, 'cuestionario', '¿Cómo te fue esta semana?', 'cuestionario:x:2026-12-14');
+  failed := false;
+  begin insert into public.whatsapp_outbox (patient_id, kind, body, dedupe_key) values (p1, 'cuestionario', '¿Cómo te fue esta semana?', 'cuestionario:x:2026-12-14'); exception when unique_violation then failed := true; end;
+  perform pg_temp.ok('ciclo: un cuestionario por paciente y semana', failed);
+end $$;
+
 -- @@SECCIONES@@ (cada etapa añade su bloque arriba de esta línea)
 
 -- ── Resultado ────────────────────────────────────────────────────────────────────
