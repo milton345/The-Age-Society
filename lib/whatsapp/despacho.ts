@@ -60,12 +60,12 @@ export async function despachar(repo: Repositorio, canal: CanalWhatsApp, opcione
       res = await canal.enviarTexto(destino, p.body ?? "");
     }
 
-    if (!res.ok) {
+    if ("error" in res) {
       await fallar(res.error);
       continue;
     }
     const m = await repo.marcarEnviado(p.id, res.idMensaje);
-    if (!m.ok) {
+    if (m.ok === false) {
       // Salió por el canal pero la base no lo aceptó (p. ej., revocó en ese instante).
       await fallar(`Enviado por el canal, pero la base lo rechazó: ${m.error ?? "sin detalle"}`);
       continue;
