@@ -12,7 +12,7 @@
 | 2 | Canal de WhatsApp: despacho de `whatsapp_outbox` (grupo activo o, sin grupos de Meta, chat 1:1), proveedor `prueba`, adaptador de Meta escrito y apagado, webhook de entrada con firma y `whatsapp_inbound` | PR apilado. Conectar el número espera el sí del Dr. Lara |
 | 3 | Cuestionario del jueves (enlace al check-in de la app; aviso sin PHI a quien no autorizó), resumen del viernes para el médico (`/md/semana`) y alertas inmediatas desde el grupo | PR apilado. Resumidor por reglas; el de IA espera proveedor con acuerdo de datos |
 | 4 | Ciclo semanal: viernes borradores del motor (`/md/semana` → Preparar borradores), nota del entrenador, firma por lote del médico, PDF al grupo el sábado 8 a. m. | PR apilado |
-| 5 | Simulación de 4 semanas con datos sintéticos de punta a punta | Pendiente |
+| 5 | Simulación de 4 semanas con datos sintéticos de punta a punta (`scripts/test_simulacion.ts`) | PR apilado |
 
 ## Entrega 1, en la base (`20261218120000`, `20261218120100`)
 
@@ -59,3 +59,21 @@
 - "Firmar seleccionados" firma cada borrador (la base pone firma, ReTHUS y hora) y genera sus dos PDF. El PDF se encola para `deliver_at`, no para cuando se firma.
 - Un borrador del ciclo se puede abrir en la ficha del paciente, editar y firmar ahí mismo.
 - Entrenador: deja una nota interna por paciente y semana (`trainer_notes`). No va al grupo; la lee el médico tratante.
+
+## Entrega 5, simulación (`scripts/test_simulacion.ts`)
+
+Un paciente sintético recorre 4 semanas con las piezas reales de la app (motor, PDF, regla de WhatsApp, despacho, cuestionario, resumen) y un mundo en memoria que aplica las mismas reglas que la base:
+- semana 0: consulta, plan firmado, los dos PDF salen al grupo;
+- cada semana: cuestionario el jueves (uno solo), check-in, mensajes al grupo, resumen el viernes, borrador del motor, firma, y los PDF salen el sábado a las 8 a. m. (no antes);
+- semana 3: escribe que vomitó; entra a la cola de alertas sin esperar al viernes y el resumen pide leerlo hoy;
+- semana 4: revoca la autorización; lo pendiente se cancela y nada más sale por WhatsApp; el plan sigue en la app;
+- en ningún momento sale un PDF de un plan sin firma ni un texto con temas clínicos.
+
+## Para salir en vivo (espera el sí del Dr. Lara)
+
+1. Mergear #10 → #13 en orden (las migraciones se aplican a staging al mergear; a producción, solo a mano).
+2. Conectar el número de WhatsApp Business API, pedir la verificación de Meta y llenar `WHATSAPP_*`.
+3. Activar los crons (`CRON_SECRET`): despacho cada 15 min, cuestionario jueves 23:00 UTC, resumen viernes 11:00 UTC.
+4. Cambiar en el sitio la frase "tus datos de salud nunca viajan por WhatsApp".
+5. Revisión jurídica de los consentimientos (datos sensibles v0.2, WhatsApp v0.1).
+6. Proveedor de IA con acuerdo de datos, si se quiere el resumen con IA en vez del de reglas.
