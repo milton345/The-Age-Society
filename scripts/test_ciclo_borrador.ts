@@ -32,7 +32,8 @@ check("semana 1 = el más antiguo", m[2].week_number === 1 && m[0].week_number =
 section("2. Borrador de la semana siguiente");
 const b = borradorSemanal({ respuestas: BASE, banderas: [], semanaAnterior: 3, checkins: filas });
 check("no bloquea un caso sin señales clínicas", !b.bloqueado);
-if (!b.bloqueado) {
+// `in` estrecha la unión también en la compilación de pruebas (sin strict).
+if ("weeklyPlan" in b) {
   check("la semana sigue a la del plan anterior", b.semana === 4 && b.weeklyPlan.week === 4);
   check("el plan estructurado sirve para los PDF", esWeeklyPlan(b.weeklyPlan));
   check("el contenido para el paciente no trae las notas internas del motor", !b.contenido.includes("NOTAS PARA REVISIÓN INTERNA"));
@@ -42,10 +43,10 @@ if (!b.bloqueado) {
   check("los PDF de la semana nueva no tocan temas clínicos", lineas.every((l) => !RE_TEMA_CLINICO.test(l)));
 }
 const sinPlan = borradorSemanal({ respuestas: BASE, banderas: [], semanaAnterior: null, checkins: [] });
-check("sin plan previo ni check-ins: semana 1", !sinPlan.bloqueado && sinPlan.semana === 1);
+check("sin plan previo ni check-ins: semana 1", "semana" in sinPlan && sinPlan.semana === 1);
 
 section("3. Lo clínico manda: si el motor bloquea, no hay borrador");
 const bloq = borradorSemanal({ respuestas: { ...BASE, chest_pain: "yes" }, banderas: [], semanaAnterior: 2, checkins: filas });
-check("dolor torácico en la preconsulta: a revisión médica, sin borrador", bloq.bloqueado && bloq.razones.length > 0, bloq);
+check("dolor torácico en la preconsulta: a revisión médica, sin borrador", "razones" in bloq && bloq.razones.length > 0, bloq);
 
 done();

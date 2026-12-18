@@ -30,7 +30,7 @@ export async function prepararBorradores(sb: SupabaseClient, medicoId: string, s
       .eq("patient_id", pid).order("week_of", { ascending: false }).limit(8);
     const semanaAnterior = Number((previo.weekly_plan as { week?: unknown } | null)?.week) || null;
     const b = borradorSemanal({ respuestas: unirRespuestas(r), banderas: [...resumen.bloqueantes, ...resumen.atencion], semanaAnterior, checkins: checkins ?? [] });
-    if (b.bloqueado) { out.push({ patientId: pid, estado: "bloqueado", detalle: b.razones.join(" · ") }); continue; }
+    if ("razones" in b) { out.push({ patientId: pid, estado: "bloqueado", detalle: b.razones.join(" · ") }); continue; }
     const { error } = await sb.from("care_plans").insert({
       patient_id: pid, physician_id: medicoId, status: "borrador",
       content: b.contenido, weekly_plan: b.weeklyPlan, motor_draft: { ...b.motorDraft, revisar: b.revisar },
