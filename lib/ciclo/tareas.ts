@@ -13,7 +13,8 @@ const DIAS_ACTIVO = 42;
 export async function pacientesEnCiclo(sb: SupabaseClient, ahora: Date): Promise<string[]> {
   const desde = new Date(ahora.getTime() - DIAS_ACTIVO * 86400000).toISOString();
   const { data } = await sb.from("care_plans").select("patient_id").eq("status", "firmado").gte("signed_at", desde);
-  return [...new Set((data ?? []).map((r) => r.patient_id as string))];
+  const ids: string[] = (data ?? []).map((r: { patient_id: string }) => r.patient_id);
+  return [...new Set(ids)];
 }
 
 export async function encolarCuestionarios(sb: SupabaseClient, ahora: Date, siteUrl: string) {
