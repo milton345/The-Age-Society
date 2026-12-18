@@ -91,8 +91,8 @@ async function main() {
 
   section("Semana 0. Consulta: el médico firma el plan de la semana 1");
   const s0 = borradorSemanal({ respuestas: BASE, banderas: [], semanaAnterior: null, checkins: [] });
-  check("el motor da el plan de la semana 1", !s0.bloqueado && s0.semana === 1);
-  if (s0.bloqueado) return done();
+  check("el motor da el plan de la semana 1", "semana" in s0 && s0.semana === 1);
+  if (!("weeklyPlan" in s0)) return done();
   const consulta = new Date("2026-12-28T15:00:00Z"); // lunes
   firmar(s0.weeklyPlan, consulta.toISOString(), consulta.toISOString());
   await despachar(repo(), canal, { ahora: consulta });
@@ -135,7 +135,7 @@ async function main() {
     }
     const b = borradorSemanal({ respuestas: BASE, banderas: [], semanaAnterior: semanaPlan, checkins });
     check("el motor propone la semana siguiente", !b.bloqueado);
-    if (b.bloqueado) continue;
+    if (!("weeklyPlan" in b)) continue;
     check(`es la semana ${semanaPlan + 1}`, b.semana === semanaPlan + 1);
     check("cubre la semana del lunes siguiente", lunesSiguiente(viernes) === lunesDe(new Date(lunes.getTime() + 7 * 86400000)));
 
