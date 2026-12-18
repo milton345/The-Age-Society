@@ -11,7 +11,7 @@
 | 1 | Regla nueva en la base, autorización `whatsapp_seguimiento`, rol entrenador (`/e`), PDF de nutrición + mercado y de entrenamiento desde el plan firmado | Este PR |
 | 2 | Canal de WhatsApp: despacho de `whatsapp_outbox` (grupo activo o, sin grupos de Meta, chat 1:1), proveedor `prueba`, adaptador de Meta escrito y apagado, webhook de entrada con firma y `whatsapp_inbound` | PR apilado. Conectar el número espera el sí del Dr. Lara |
 | 3 | Cuestionario del jueves (enlace al check-in de la app; aviso sin PHI a quien no autorizó), resumen del viernes para el médico (`/md/semana`) y alertas inmediatas desde el grupo | PR apilado. Resumidor por reglas; el de IA espera proveedor con acuerdo de datos |
-| 4 | Ciclo semanal: jueves cuestionario, viernes borrador del motor + revisión del entrenador + firma por lote del médico, sábado 8 a. m. envío | Pendiente |
+| 4 | Ciclo semanal: viernes borradores del motor (`/md/semana` → Preparar borradores), nota del entrenador, firma por lote del médico, PDF al grupo el sábado 8 a. m. | PR apilado |
 | 5 | Simulación de 4 semanas con datos sintéticos de punta a punta | Pendiente |
 
 ## Entrega 1, en la base (`20261218120000`, `20261218120100`)
@@ -51,3 +51,11 @@
 ### Preguntas abiertas para el director médico
 - Una frase de autolesión hoy entra como "ánimo bajo" (prioritario, 48 h). ¿Se crea una alarma propia con SLA urgente? Es un cambio de protocolo: sube versión y queda `approved: false` hasta su firma.
 - ¿Respuesta automática al paciente en ese caso, con las líneas 106 y 123, apenas escribe? Hoy no se responde nada automático.
+
+## Entrega 4, firma por lote (`20261218150000`)
+
+- `lib/ciclo/borrador.ts`: el borrador de la semana siguiente es el motor de siempre (`computeAdjustment` con la tendencia de peso y el check-in + `generateDraftPlan`). Si el motor bloquea por una señal clínica, no hay borrador: el caso va a revisión médica.
+- `/md/semana`: "Preparar borradores" crea, con la sesión del médico, un borrador por paciente para la semana siguiente (`care_plans.cycle_week_of`, uno por semana) con `deliver_at` = sábado 8:00 a. m. Bogotá. La tabla muestra las notas del motor y la nota del entrenador. Los que traen notas del motor vienen sin marcar.
+- "Firmar seleccionados" firma cada borrador (la base pone firma, ReTHUS y hora) y genera sus dos PDF. El PDF se encola para `deliver_at`, no para cuando se firma.
+- Un borrador del ciclo se puede abrir en la ficha del paciente, editar y firmar ahí mismo.
+- Entrenador: deja una nota interna por paciente y semana (`trainer_notes`). No va al grupo; la lee el médico tratante.

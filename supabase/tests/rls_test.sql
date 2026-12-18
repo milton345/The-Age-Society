@@ -716,6 +716,52 @@ begin
   perform pg_temp.ok('ciclo: un cuestionario por paciente y semana', failed);
 end $$;
 
+-- ── 0009 · Ciclo semanal: entrega del sábado y nota del entrenador ───────────────
+do $$
+declare
+  p1 uuid := '00000000-0000-4000-8000-0000000000a1';
+  p2 uuid := '00000000-0000-4000-8000-0000000000a2';
+  d1 uuid := '00000000-0000-4000-8000-0000000000d1';
+  d2 uuid := '00000000-0000-4000-8000-0000000000d2';
+  t1 uuid := '00000000-0000-4000-8000-0000000000f1';
+  wp jsonb := '{"week":5,"targets":{"kcal":1900,"protein_g":140},"meals":[],"training":[]}';
+  cp uuid; doc uuid; n int; failed boolean; sa timestamptz;
+begin
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(d1);
+  insert into public.care_plans (patient_id, physician_id, content, weekly_plan, cycle_week_of, deliver_at)
+    values (p1, d1, 'Borrador del ciclo, semana 5.', wp, '2027-01-04', now() + interval '2 days') returning id into cp;
+  failed := false;
+  begin insert into public.care_plans (patient_id, physician_id, content, weekly_plan, cycle_week_of)
+    values (p1, d1, 'Otro borrador de la misma semana.', wp, '2027-01-04'); exception when unique_violation then failed := true; end;
+  perform pg_temp.ok('lote: un plan por paciente y semana del ciclo', failed);
+  update public.care_plans set status = 'firmado' where id = cp;
+  insert into public.plan_documents (patient_id, care_plan_id, kind, storage_path, sha256, generator_version)
+    values (p1, cp, 'ejercicio', p1 || '/' || cp || '/ejercicio.pdf', repeat('c', 64), 't') returning id into doc;
+  perform pg_temp.as_root();
+  select send_after into sa from public.whatsapp_outbox where plan_document_id = doc;
+  perform pg_temp.ok('lote: el PDF firmado el viernes sale a la hora de entrega (sábado), no al firmar', sa > now() + interval '1 day', sa::text);
+
+  perform pg_temp.as_user(t1);
+  insert into public.trainer_notes (patient_id, week_of, note) values (p1, '2026-12-14', 'Subió 5 kg en sentadilla, buena técnica.');
+  failed := false;
+  begin insert into public.trainer_notes (patient_id, week_of, note) values (p2, '2026-12-14', 'Paciente ajeno'); exception when others then failed := true; end;
+  perform pg_temp.ok('nota: el entrenador NO anota sobre pacientes ajenos', failed);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(d1);
+  select count(*) into n from public.trainer_notes where patient_id = p1;
+  perform pg_temp.ok('nota: el médico tratante lee la nota del entrenador', n = 1, n::text);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(d2);
+  select count(*) into n from public.trainer_notes;
+  perform pg_temp.ok('nota: médico ajeno NO la lee', n = 0, n::text);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(p1);
+  select count(*) into n from public.trainer_notes;
+  perform pg_temp.ok('nota: el paciente NO lee la nota interna', n = 0, n::text);
+  perform pg_temp.as_root();
+end $$;
+
 -- @@SECCIONES@@ (cada etapa añade su bloque arriba de esta línea)
 
 -- ── Resultado ────────────────────────────────────────────────────────────────────
