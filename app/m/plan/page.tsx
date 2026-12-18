@@ -19,6 +19,12 @@ export default async function MiPlan() {
   ]);
   const plan = (planes ?? [])[0];
   const { data: medico } = plan ? await sb.from("physicians").select("signature_name").eq("id", plan.physician_id).maybeSingle() : { data: null };
+  // PDF del plan firmado (nutrición con lista de mercado, y entrenamiento). Enlaces de 5 min.
+  const { data: pdfs } = plan ? await sb.from("plan_documents").select("kind, storage_path").eq("care_plan_id", plan.id) : { data: [] };
+  const enlaces = await Promise.all((pdfs ?? []).map(async (d) => ({
+    kind: d.kind as string,
+    url: (await sb.storage.from("planes").createSignedUrl(d.storage_path, 300)).data?.signedUrl ?? null,
+  })));
   if (!plan) {
     return (
       <section>
@@ -37,6 +43,15 @@ export default async function MiPlan() {
           <p className="mono" style={{ color: "var(--tas-lab-grey)" }}>Protocolo GLP-1</p>
           <p style={{ fontSize: 32, margin: "4px 0 12px" }}>{FASES_GLP1[fase].titulo}</p>
           <ul>{FASES_GLP1[fase].queHacer.map((q) => <li key={q}>{q}</li>)}</ul>
+        </div>
+      )}
+      {enlaces.length > 0 && (
+        <div className="row" style={{ gap: 12 }}>
+          {enlaces.filter((e) => e.url).map((e) => (
+            <a key={e.kind} className="btn" href={e.url!} target="_blank" rel="noopener noreferrer">
+              {e.kind === "nutricion" ? "PDF de nutrición y mercado" : "PDF de entrenamiento"}
+            </a>
+          ))}
         </div>
       )}
       <article className="card" style={{ whiteSpace: "pre-wrap", fontSize: 15 }}>{plan.content}</article>

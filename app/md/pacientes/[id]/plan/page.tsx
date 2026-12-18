@@ -9,6 +9,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { fechaHora } from "@/lib/fechas";
 import { Alerta } from "@/components/Alerta";
 import { canPublishPlansFreely } from "@/lib/motor/clinical_approval";
+import { generarDocumentosDelPlan } from "@/lib/plan_documentos";
 
 export const dynamic = "force-dynamic";
 
@@ -20,17 +21,25 @@ async function guardar(fd: FormData) {
   const pid = String(fd.get("patient_id"));
   const fase = String(fd.get("glp1_phase") || "");
   const firmar = fd.get("accion") === "firmar" && fd.get("confirmo") === "on";
-  const { error } = await sb.from("care_plans").insert({
+  const { data: creado, error } = await sb.from("care_plans").insert({
     patient_id: pid, physician_id: s.userId,
     content: String(fd.get("content") ?? ""),
     motor_draft: fd.get("motor_draft") ? JSON.parse(String(fd.get("motor_draft"))) : null,
+    // La versión estructurada del borrador del motor queda firmada con el plan: de ahí
+    // salen el PDF de nutrición y el de entrenamiento. Solo si el médico la incluye.
+    weekly_plan: fd.get("incluir_pdf") === "on" && fd.get("weekly_plan") ? JSON.parse(String(fd.get("weekly_plan"))) : null,
     glp1_phase: fase in FASES_GLP1 ? fase : null,
     guides: fd.getAll("guia").map(String),
     next_control: String(fd.get("next_control") ?? ""),
     checkin_every_days: String(fd.get("cada")) === "14" ? 14 : 7,
     status: firmar ? "firmado" : "borrador",
-  });
-  redirect(`/md/pacientes/${pid}/plan${error ? "?error=" + encodeURIComponent(error.message) : "?ok=1"}`);
+  }).select("id, status, weekly_plan").single();
+  if (error || !creado) redirect(`/md/pacientes/${pid}/plan?error=${encodeURIComponent(error?.message ?? "sin respuesta")}`);
+  if (creado.status === "firmado" && creado.weekly_plan) {
+    const r = await generarDocumentosDelPlan(sb, creado.id, s.userId);
+    if (!r.ok) redirect(`/md/pacientes/${pid}/plan?error=${encodeURIComponent("Plan firmado, pero los PDF no: " + r.motivo)}`);
+  }
+  redirect(`/md/pacientes/${pid}/plan?ok=1`);
 }
 
 export default async function PlanMedico({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; ok?: string }> }) {
@@ -54,6 +63,7 @@ export default async function PlanMedico({ params, searchParams }: { params: Pro
       <form action={guardar} className="card">
         <input type="hidden" name="patient_id" value={id} />
         {borrador && <input type="hidden" name="motor_draft" value={JSON.stringify({ template: borrador.template_id, targets: borrador.targets, review: borrador.review_reasons })} />}
+        {borrador?.plan && <input type="hidden" name="weekly_plan" value={JSON.stringify(borrador.plan)} />}
         <label htmlFor="content">Plan (edítalo: esto es lo que verá el paciente)</label>
         <textarea id="content" name="content" required minLength={20} style={{ minHeight: 360, fontFamily: "var(--tas-font-mono)", fontSize: 12 }} defaultValue={borrador && !borrador.blocked ? borrador.content_md.split("── NOTAS PARA REVISIÓN INTERNA")[0] : ""} />
         {borrador && borrador.review_reasons.length > 0 && <p className="muted" style={{ fontSize: 12 }}>Notas internas del motor (no se publican): {borrador.review_reasons.join(" · ")}</p>}
@@ -71,6 +81,9 @@ export default async function PlanMedico({ params, searchParams }: { params: Pro
         <fieldset><legend>Guías del Dr. Lara</legend>
           <div className="grid-2">{GUIAS.map((g) => <label key={g.id} className="check"><input type="checkbox" name="guia" value={g.id} /> {g.titulo}</label>)}</div>
         </fieldset>
+        {borrador?.plan && (
+          <label className="check"><input type="checkbox" name="incluir_pdf" defaultChecked /> Generar el PDF de nutrición (con lista de mercado) y el de entrenamiento con las comidas y sesiones del motor. Revisa que coincidan con lo que escribiste: lo que firmas es lo que se imprime. Si el paciente autorizó WhatsApp, salen a su grupo.</label>
+        )}
         <label className="check"><input type="checkbox" name="confirmo" /> Firmo este plan como médico tratante.</label>
         <div className="row" style={{ marginTop: 8 }}>
           <button className="btn btn-dark" type="submit" name="accion" value="borrador">Guardar borrador</button>
@@ -78,8 +91,8 @@ export default async function PlanMedico({ params, searchParams }: { params: Pro
         </div>
       </form>
       <table className="dense">
-        <thead><tr><th>Fecha</th><th>Fase GLP-1</th><th>Estado</th></tr></thead>
-        <tbody>{(planes ?? []).map((p) => <tr key={p.id}><td>{fechaHora(p.created_at)}</td><td>{p.glp1_phase ?? "—"}</td><td>{p.status === "firmado" ? `Firmado · ReTHUS ${p.signed_rethus} · ${fechaHora(p.signed_at)}` : "Borrador"}</td></tr>)}</tbody>
+        <thead><tr><th>Fecha</th><th>Fase GLP-1</th><th>Estado</th><th>PDF</th></tr></thead>
+        <tbody>{(planes ?? []).map((p) => <tr key={p.id}><td>{fechaHora(p.created_at)}</td><td>{p.glp1_phase ?? "—"}</td><td>{p.status === "firmado" ? `Firmado · ReTHUS ${p.signed_rethus} · ${fechaHora(p.signed_at)}` : "Borrador"}</td><td>{p.weekly_plan ? "Nutrición y entrenamiento" : "—"}</td></tr>)}</tbody>
       </table>
     </div>
   );
