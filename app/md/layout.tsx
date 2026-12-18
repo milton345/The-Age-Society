@@ -24,6 +24,7 @@ export default async function MedicoLayout({ children }: { children: React.React
               <Link href="/md/agenda">Agenda</Link>
               {s.role === "physician" && <Link href="/md/pacientes">Pacientes</Link>}
               {s.role === "physician" && <Link href="/md/seguimiento">Seguimiento</Link>}
+              {s.role === "physician" && <Link href="/md/semana">Semana</Link>}
               {s.role === "physician" && <Link href="/md/alertas">Alertas</Link>}
             </nav>
           </div>

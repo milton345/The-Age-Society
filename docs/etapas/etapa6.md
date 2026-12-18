@@ -10,7 +10,7 @@
 |---|---|---|
 | 1 | Regla nueva en la base, autorización `whatsapp_seguimiento`, rol entrenador (`/e`), PDF de nutrición + mercado y de entrenamiento desde el plan firmado | Este PR |
 | 2 | Canal de WhatsApp: despacho de `whatsapp_outbox` (grupo activo o, sin grupos de Meta, chat 1:1), proveedor `prueba`, adaptador de Meta escrito y apagado, webhook de entrada con firma y `whatsapp_inbound` | PR apilado. Conectar el número espera el sí del Dr. Lara |
-| 3 | Cuestionario semanal por chat 1:1 (WhatsApp Flow) que escribe en `checkins`, y lector con IA del grupo (resumen para el médico; la IA no prescribe ni ajusta) | Pendiente. Proveedor de IA con acuerdo de datos espera su sí |
+| 3 | Cuestionario del jueves (enlace al check-in de la app; aviso sin PHI a quien no autorizó), resumen del viernes para el médico (`/md/semana`) y alertas inmediatas desde el grupo | PR apilado. Resumidor por reglas; el de IA espera proveedor con acuerdo de datos |
 | 4 | Ciclo semanal: jueves cuestionario, viernes borrador del motor + revisión del entrenador + firma por lote del médico, sábado 8 a. m. envío | Pendiente |
 | 5 | Simulación de 4 semanas con datos sintéticos de punta a punta | Pendiente |
 
@@ -39,3 +39,15 @@
 - `whatsapp_inbound` + `register_whatsapp_inbound()` (solo service role): guarda los mensajes del grupo o del chat de pacientes con autorización vigente, con el rol del autor (paciente, entrenador, médico). Los leen el médico tratante y el entrenador; es la materia prima del resumen semanal de la entrega 3.
 
 🔴 Al conectar Meta: verificar la forma vigente del envío a grupos (Groups API), la versión de la Graph API y las plantillas para escribir fuera de la ventana de 24 h.
+
+## Entrega 3, cuestionario y resumen (`20261218140000`)
+
+- Jueves 6:00 p. m. (23:00 UTC): `/api/ciclo/cuestionario` encola el cuestionario al grupo de quien autorizó (uno por semana: `dedupe_key`) y el aviso sin PHI al check-in a quien no. El check-in sigue en la app para que la base dispare las alarmas. El formulario dentro de WhatsApp (Flow) queda para cuando Meta esté conectado.
+- Viernes 6:00 a. m. (11:00 UTC): `/api/ciclo/resumen` arma un resumen por paciente (`weekly_digests`) con el check-in y los mensajes de la semana: adherencia, escalas, temas (meal prep, hambre, dolor, cansancio, sueño) y posibles alarmas como frases del paciente. Solo lo lee el médico tratante, en `/md/semana`. No diagnostica ni ajusta el plan.
+- Lo urgente no espera al viernes: si el paciente escribe en el grupo algo que sugiere una alarma urgente del catálogo (vómito, dolor en el pecho, etc.) o una frase de autolesión, el webhook lo pone en la cola de alertas del médico con el SLA del catálogo (`flag_inbound_message`, solo si el autor es el paciente).
+- Resumidor: hoy `reglas` (determinista, sin red). Uno con IA va detrás de la misma interfaz y falla cerrado hasta que haya proveedor con acuerdo de tratamiento de datos.
+- Los crons no se activaron en Vercel: se activan con el canal.
+
+### Preguntas abiertas para el director médico
+- Una frase de autolesión hoy entra como "ánimo bajo" (prioritario, 48 h). ¿Se crea una alarma propia con SLA urgente? Es un cambio de protocolo: sube versión y queda `approved: false` hasta su firma.
+- ¿Respuesta automática al paciente en ese caso, con las líneas 106 y 123, apenas escribe? Hoy no se responde nada automático.
