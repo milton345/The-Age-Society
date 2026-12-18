@@ -4,6 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { fechaHora } from "@/lib/fechas";
 import { MAX_LARGO_MENSAJE, puedeEncolar } from "@/lib/whatsapp_seguimiento";
 import { Alerta } from "@/components/Alerta";
+import { lunesDe } from "@/lib/ciclo/semana";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,21 @@ async function enviar(fd: FormData) {
   redirect(error ? `/e?error=${encodeURIComponent(error.message)}` : "/e?ok=1");
 }
 
-export default async function Entrenador({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
+async function anotar(fd: FormData) {
+  "use server";
+  const s = await requireRole(["trainer"]);
+  const sb = await supabaseServer();
+  if (!sb) redirect("/e");
+  const note = String(fd.get("note") ?? "").trim().slice(0, 1000);
+  // Nota interna para el médico: no va por WhatsApp. RLS: solo a sus pacientes.
+  const { error } = await sb.from("trainer_notes").upsert(
+    { patient_id: String(fd.get("patient_id")), week_of: lunesDe(new Date()), trainer_id: s.userId, note, updated_at: new Date().toISOString() },
+    { onConflict: "patient_id,week_of,trainer_id" },
+  );
+  redirect(error ? `/e?error=${encodeURIComponent(error.message)}` : "/e?nota=1");
+}
+
+export default async function Entrenador({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string; nota?: string }> }) {
   await requireRole(["trainer"]);
   const sp = await searchParams;
   const sb = await supabaseServer();
@@ -31,12 +46,15 @@ export default async function Entrenador({ searchParams }: { searchParams: Promi
   const { data } = await sb.rpc("trainer_patients");
   const pacientes = (data ?? []) as Paciente[];
   const ids = pacientes.map((p) => p.patient_id);
-  const [{ data: docs }, { data: envios }] = ids.length
+  const semana = lunesDe(new Date());
+  const [{ data: docs }, { data: envios }, { data: notas }] = ids.length
     ? await Promise.all([
         sb.from("plan_documents").select("patient_id, kind, storage_path, created_at").in("patient_id", ids).order("created_at", { ascending: false }),
         sb.from("whatsapp_outbox").select("patient_id, kind, status, created_at").in("patient_id", ids).order("created_at", { ascending: false }).limit(200),
+        sb.from("trainer_notes").select("patient_id, note").eq("week_of", semana).in("patient_id", ids),
       ])
-    : [{ data: [] }, { data: [] }];
+    : [{ data: [] }, { data: [] }, { data: [] }];
+  const miNota = new Map((notas ?? []).map((n) => [n.patient_id as string, n.note as string]));
   // Abrir el plan de un paciente queda en access_logs, como cualquier lectura de su información.
   await Promise.all(ids.map((pid) => sb.rpc("log_access", { p_patient: pid, p_resource: "plan_documents", p_action: "read" })));
   const ultimo = new Map<string, { kind: string; storage_path: string; created_at: string }>();
@@ -55,6 +73,7 @@ export default async function Entrenador({ searchParams }: { searchParams: Promi
       </p>
       {sp.error && <Alerta nivel="prioritario" titulo="No se envió">{sp.error}</Alerta>}
       {sp.ok && <p role="status">Mensaje en cola para el grupo.</p>}
+      {sp.nota && <p role="status">Nota guardada para el médico.</p>}
       {pacientes.length === 0 && <p className="muted">Aún no tienes pacientes asignados.</p>}
       {pacientes.map((p) => {
         const ult = (envios ?? []).filter((e) => e.patient_id === p.patient_id).slice(0, 3);
@@ -85,6 +104,12 @@ export default async function Entrenador({ searchParams }: { searchParams: Promi
             ) : (
               <p className="muted" style={{ fontSize: 12 }}>Su plan queda solo en la app hasta que autorice el seguimiento por WhatsApp.</p>
             )}
+            <form action={anotar} style={{ marginTop: 12 }}>
+              <input type="hidden" name="patient_id" value={p.patient_id} />
+              <label htmlFor={`n-${p.patient_id}`}>Nota para el médico sobre esta semana (no va al grupo)</label>
+              <textarea id={`n-${p.patient_id}`} name="note" required minLength={3} maxLength={1000} defaultValue={miNota.get(p.patient_id) ?? ""} style={{ minHeight: 60 }} />
+              <button className="btn" type="submit" style={{ marginTop: 8 }}>Guardar nota</button>
+            </form>
             {ult.length > 0 && (
               <p className="mono muted" style={{ fontSize: 11 }}>
                 {ult.map((e) => `${e.kind} · ${e.status} · ${fechaHora(e.created_at)}`).join("  |  ")}
