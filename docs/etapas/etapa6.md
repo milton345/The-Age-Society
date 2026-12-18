@@ -9,7 +9,7 @@
 | # | Qué | Estado |
 |---|---|---|
 | 1 | Regla nueva en la base, autorización `whatsapp_seguimiento`, rol entrenador (`/e`), PDF de nutrición + mercado y de entrenamiento desde el plan firmado | Este PR |
-| 2 | Canal de WhatsApp con el número de prueba de Meta: worker que lee `whatsapp_outbox`, envía y marca; webhook de entrada con `group_id` | Pendiente. Conectar el número espera el sí del Dr. Lara |
+| 2 | Canal de WhatsApp: despacho de `whatsapp_outbox` (grupo activo o, sin grupos de Meta, chat 1:1), proveedor `prueba`, adaptador de Meta escrito y apagado, webhook de entrada con firma y `whatsapp_inbound` | PR apilado. Conectar el número espera el sí del Dr. Lara |
 | 3 | Cuestionario semanal por chat 1:1 (WhatsApp Flow) que escribe en `checkins`, y lector con IA del grupo (resumen para el médico; la IA no prescribe ni ajusta) | Pendiente. Proveedor de IA con acuerdo de datos espera su sí |
 | 4 | Ciclo semanal: jueves cuestionario, viernes borrador del motor + revisión del entrenador + firma por lote del médico, sábado 8 a. m. envío | Pendiente |
 | 5 | Simulación de 4 semanas con datos sintéticos de punta a punta | Pendiente |
@@ -29,3 +29,13 @@
 - Conectar el número de WhatsApp Business API y pedir la verificación de Meta (los grupos por API exigen cuenta oficial).
 - Contratar el proveedor de IA con acuerdo de tratamiento de datos.
 - Elegir proveedor de video.
+
+## Entrega 2, canal (`20261218130000`)
+
+- `lib/whatsapp/`: interfaz `CanalWhatsApp`, canal `prueba` (no envía nada) y `CanalMeta` (Cloud API) escrito pero apagado: solo arranca con `WHATSAPP_PROVIDER=meta` y sus llaves. Elegir canal falla cerrado.
+- `despachar()`: toma lo pendiente, busca destino (grupo activo, o el número del paciente mientras Meta no habilite grupos; nada si revocó), envía y marca. La base revisa la autorización otra vez al marcar `enviado`.
+- `/api/whatsapp/despacho`: lo llama un cron con `Authorization: Bearer CRON_SECRET`; sin secreto no corre.
+- `/api/whatsapp/webhook`: reto de verificación con `WHATSAPP_VERIFY_TOKEN` y firma `X-Hub-Signature-256` con `WHATSAPP_APP_SECRET`; sin ellos, no guarda nada.
+- `whatsapp_inbound` + `register_whatsapp_inbound()` (solo service role): guarda los mensajes del grupo o del chat de pacientes con autorización vigente, con el rol del autor (paciente, entrenador, médico). Los leen el médico tratante y el entrenador; es la materia prima del resumen semanal de la entrega 3.
+
+🔴 Al conectar Meta: verificar la forma vigente del envío a grupos (Groups API), la versión de la Graph API y las plantillas para escribir fuera de la ventana de 24 h.

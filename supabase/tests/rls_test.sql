@@ -613,6 +613,59 @@ begin
   perform pg_temp.as_root();
 end $$;
 
+-- ── 0007 · Canal de WhatsApp: entrada ────────────────────────────────────────────
+do $$
+declare
+  p1 uuid := '00000000-0000-4000-8000-0000000000a1';
+  p2 uuid := '00000000-0000-4000-8000-0000000000a2';
+  d1 uuid := '00000000-0000-4000-8000-0000000000d1';
+  d2 uuid := '00000000-0000-4000-8000-0000000000d2';
+  t1 uuid := '00000000-0000-4000-8000-0000000000f1';
+  v uuid; n int; failed boolean; r text;
+begin
+  perform pg_temp.as_root();
+  update public.profiles set phone = '300 111 2233' where id = p1;
+  update public.profiles set phone = '+57 300 444 5566' where id = p2;
+  update public.profiles set phone = '3007778899' where id = t1;
+  update public.whatsapp_groups set wa_group_id = 'G-P1', status = 'activo' where patient_id = p1;
+  v := public.register_whatsapp_inbound('wamid.1', '573001112233', 'G-P1', 'text', 'No pude hacer el meal prep', now());
+  perform pg_temp.ok('ent-wa: mensaje del paciente en su grupo se guarda', v is not null);
+  select author_role into r from public.whatsapp_inbound where wa_message_id = 'wamid.1';
+  perform pg_temp.ok('ent-wa: reconoce al paciente como autor', r = 'paciente', r);
+  v := public.register_whatsapp_inbound('wamid.2', '573007778899', 'G-P1', 'text', 'Mañana hacemos la sesión corta', now());
+  select author_role into r from public.whatsapp_inbound where wa_message_id = 'wamid.2';
+  perform pg_temp.ok('ent-wa: reconoce al entrenador como autor', r = 'entrenador', r);
+  v := public.register_whatsapp_inbound('wamid.1', '573001112233', 'G-P1', 'text', 'duplicado', now());
+  select count(*) into n from public.whatsapp_inbound where wa_message_id = 'wamid.1';
+  perform pg_temp.ok('ent-wa: el mismo mensaje no se guarda dos veces', n = 1 and v is null, n::text);
+  v := public.register_whatsapp_inbound('wamid.3', '573004445566', null, 'text', 'Hola', now());
+  perform pg_temp.ok('ent-wa: paciente sin autorización: no se guarda', v is null);
+  v := public.register_whatsapp_inbound('wamid.4', '573009990000', null, 'text', 'Hola', now());
+  perform pg_temp.ok('ent-wa: número desconocido: no se guarda', v is null);
+  v := public.register_whatsapp_inbound('wamid.5', '573001112233', 'G-OTRO', 'text', 'Hola', now());
+  perform pg_temp.ok('ent-wa: grupo desconocido: no se guarda', v is null);
+
+  perform pg_temp.as_user(t1);
+  select count(*) into n from public.whatsapp_inbound where patient_id = p1;
+  perform pg_temp.ok('ent-wa: el entrenador lee el grupo de su paciente', n = 2, n::text);
+  failed := false;
+  begin perform public.register_whatsapp_inbound('wamid.6', '573001112233', 'G-P1', 'text', 'falso', now()); exception when others then failed := true; end;
+  perform pg_temp.ok('ent-wa: un usuario NO registra mensajes (solo el canal)', failed);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(d2);
+  select count(*) into n from public.whatsapp_inbound where patient_id = p1;
+  perform pg_temp.ok('ent-wa: médico ajeno NO lee el grupo', n = 0, n::text);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(p2);
+  select count(*) into n from public.whatsapp_inbound;
+  perform pg_temp.ok('ent-wa: otro paciente NO lee el grupo', n = 0, n::text);
+  perform pg_temp.as_root();
+  perform pg_temp.as_user(d1);
+  select count(*) into n from public.whatsapp_inbound where patient_id = p1;
+  perform pg_temp.ok('ent-wa: el médico tratante lee el grupo', n = 2, n::text);
+  perform pg_temp.as_root();
+end $$;
+
 -- @@SECCIONES@@ (cada etapa añade su bloque arriba de esta línea)
 
 -- ── Resultado ────────────────────────────────────────────────────────────────────
